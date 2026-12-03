@@ -1,5 +1,6 @@
-# Your own teaching material and prompt — never committed.
+# Your own teaching material — never committed.
 prompt.local.js
+knowledge.local.js
 
 # Local configuration (API endpoints, keys)
 config.local.js

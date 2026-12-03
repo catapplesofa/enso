@@ -968,6 +968,20 @@
     .buddha-figure.thinking .buddha { animation: none; }
   }
 
+  .buddha-body { flex: 1; min-width: 0; }
+
+  .buddha-demo {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-left: 2px solid var(--petal-edge);
+    background: rgba(0, 0, 0, 0.02);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .buddha-demo b { font-weight: 600; display: block; margin-bottom: 4px; }
+
   .buddha-text {
     margin: 0;
     font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", serif;
@@ -1426,7 +1440,10 @@
               <path class="b-line" d="M53.5 55 q6.5 5.5 13 0"></path>
             </svg>
           </div>
-          <p class="buddha-text" id="buddha-text"></p>
+          <div class="buddha-body">
+            <p class="buddha-demo" id="buddha-demo" hidden></p>
+            <p class="buddha-text" id="buddha-text"></p>
+          </div>
         </div>
 
         <div class="buddha-actions">
@@ -1439,22 +1456,51 @@
 </div>
 
 <script src="prompt.local.js" onerror="void 0"></script>
+<script src="knowledge.local.js" onerror="void 0"></script>
+<script src="config.local.js" onerror="void 0"></script>
 <script>
 (function () {
-  /* Set an endpoint to run the reply through your own server (it should accept
-     POST {prompt} and return {reply}). Left empty, the page uses the Claude
-     artifact capability when it is running inside one, and otherwise falls back
-     to the bundled sample replies so the feature can still be seen. */
-  var ENSO_CONFIG = window.ENSO_CONFIG || { aiEndpoint: '' };
+  /* Where the reply comes from. Set one of these in config.local.js (which is
+     gitignored) rather than editing this file:
 
-  var DEMO_REPLIES = {
+       aiEndpoint   your own server; it accepts POST {prompt}, returns {reply}
+       ollamaModel  a model you have pulled locally, e.g. 'qwen3:8b' — the page
+                    talks straight to Ollama and nothing leaves the machine
+
+     With neither set, the page uses the Claude artifact capability when it is
+     running inside one, and otherwise falls back to the bundled sample replies
+     so the feature can still be seen. */
+  var ENSO_CONFIG = window.ENSO_CONFIG || {};
+  if (!ENSO_CONFIG.aiEndpoint) ENSO_CONFIG.aiEndpoint = '';
+  if (!ENSO_CONFIG.ollamaModel) ENSO_CONFIG.ollamaModel = '';
+  if (!ENSO_CONFIG.ollamaUrl) ENSO_CONFIG.ollamaUrl = 'http://localhost:11434';
+  if (!ENSO_CONFIG.embedModel) ENSO_CONFIG.embedModel = '';
+
+  /* A sample reply shown underneath somebody's real journal page reads as the
+     app having misunderstood them — it talks about tiredness and resentment to
+     a person who wrote about cooking dinner. So each sample is stored with the
+     entry it was written for, and demo mode shows both. An example that
+     carries its own question cannot be mistaken for an answer to yours. */
+  var DEMO_SAMPLES = {
     en: [
-      'You noticed the irritation before it reached your mouth — that pause is the whole thing, and it was not there a month ago. What struck me is that you stayed with the discomfort long enough to describe where it sat in your chest, instead of hunting for who caused it. That turn, from the other person back to your own experience, is where clarity actually grows. Tomorrow it may not come as easily; it does not need to. Looking this way, again and again, is what makes it steady. Keep going.',
-      'The part worth keeping is small and easy to miss: you wrote that you were tired, and then you wrote what you did anyway. No argument with yourself, no case for why it was reasonable to stop. Just the tiredness, and the next thing. Much of practice looks exactly like that — unremarkable from outside, and the whole work from inside. You also saw the story starting, the one about not being appreciated, and you set it down before it got long. That is not nothing. Write again tomorrow.'
+      {
+        entry: 'Nearly lost my temper over a sentence today. I saw it coming before it reached my mouth, waited two seconds, and let it go. The discomfort sat in my chest and I stayed with it instead of deciding whose fault it was.',
+        reply: 'You noticed the irritation before it reached your mouth \u2014 that pause is the whole thing, and it was not there a month ago. What struck me is that you stayed with the discomfort long enough to describe where it sat in your chest, instead of hunting for who caused it. That turn, from the other person back to your own experience, is where clarity actually grows. Tomorrow it may not come as easily; it does not need to. Looking this way, again and again, is what makes it steady. Keep going.'
+      },
+      {
+        entry: 'Tired today, did not want to cook, cooked anyway. A thought came up that nobody notices any of this. I saw it starting and put it down before it got long.',
+        reply: 'The part worth keeping is small and easy to miss: you wrote that you were tired, and then you wrote what you did anyway. No argument with yourself, no case for why it was reasonable to stop. Just the tiredness, and the next thing. Much of practice looks exactly like that \u2014 unremarkable from outside, and the whole work from inside. You also saw the story starting, the one about not being appreciated, and you set it down before it got long. That is not nothing. Write again tomorrow.'
+      }
     ],
     zh: [
-      '你在话出口之前先看见了那股火——这一停顿就是全部，而一个月前它还不在。更难得的是，你没有急着去找是谁惹了你，而是停在那份不舒服上，把它压在胸口哪个位置都写清楚了。从对方身上转回自己的感受，清明就是从这一转里长出来的。明天未必还能这么顺，也不必。这样一次次地看，它才会稳。继续。',
-      '值得留下的那一点很小，容易被略过：你写了自己很累，接着写了你照样把事做了。没有跟自己辩论，也没有替停下来找理由。只有累，和下一件事。修行多半就长这个样子——从外面看平平无奇，从里面看就是全部。你也看见了那个「没人领情」的故事刚要起头，在它变长之前把它放下了。这不是小事。明天接着写。'
+      {
+        entry: '\u4eca\u5929\u5dee\u70b9\u53c8\u56e0\u4e3a\u4e00\u53e5\u8bdd\u4e0a\u706b\u3002\u706b\u8d77\u6765\u4e4b\u524d\u6211\u5148\u770b\u89c1\u4e86\u5b83\uff0c\u505c\u4e86\u4e24\u79d2\uff0c\u6ca1\u8bf4\u51fa\u53e3\u3002\u90a3\u80a1\u4e0d\u8212\u670d\u538b\u5728\u80f8\u53e3\uff0c\u6211\u5c31\u770b\u7740\u5b83\uff0c\u6ca1\u6709\u53bb\u60f3\u662f\u8c01\u7684\u9519\u3002',
+        reply: '\u4f60\u5728\u8bdd\u51fa\u53e3\u4e4b\u524d\u5148\u770b\u89c1\u4e86\u90a3\u80a1\u706b\u2014\u2014\u8fd9\u4e00\u505c\u987f\u5c31\u662f\u5168\u90e8\uff0c\u800c\u4e00\u4e2a\u6708\u524d\u5b83\u8fd8\u4e0d\u5728\u3002\u66f4\u96be\u5f97\u7684\u662f\uff0c\u4f60\u6ca1\u6709\u6025\u7740\u53bb\u627e\u662f\u8c01\u60f9\u4e86\u4f60\uff0c\u800c\u662f\u505c\u5728\u90a3\u4efd\u4e0d\u8212\u670d\u4e0a\uff0c\u628a\u5b83\u538b\u5728\u80f8\u53e3\u54ea\u4e2a\u4f4d\u7f6e\u90fd\u5199\u6e05\u695a\u4e86\u3002\u4ece\u5bf9\u65b9\u8eab\u4e0a\u8f6c\u56de\u81ea\u5df1\u7684\u611f\u53d7\uff0c\u6e05\u660e\u5c31\u662f\u4ece\u8fd9\u4e00\u8f6c\u91cc\u957f\u51fa\u6765\u7684\u3002\u660e\u5929\u672a\u5fc5\u8fd8\u80fd\u8fd9\u4e48\u987a\uff0c\u4e5f\u4e0d\u5fc5\u3002\u8fd9\u6837\u4e00\u6b21\u6b21\u5730\u770b\uff0c\u5b83\u624d\u4f1a\u7a33\u3002\u7ee7\u7eed\u3002'
+      },
+      {
+        entry: '\u4eca\u5929\u5f88\u7d2f\uff0c\u4e0d\u60f3\u505a\u996d\uff0c\u4f46\u8fd8\u662f\u505a\u4e86\u3002\u4e2d\u95f4\u5192\u51fa\u4e00\u4e2a\u5ff5\u5934\uff1a\u6ca1\u4eba\u9886\u60c5\u3002\u770b\u89c1\u5b83\u521a\u8981\u8d77\u5934\uff0c\u5c31\u6ca1\u518d\u5f80\u4e0b\u60f3\u3002',
+        reply: '\u503c\u5f97\u7559\u4e0b\u7684\u90a3\u4e00\u70b9\u5f88\u5c0f\uff0c\u5bb9\u6613\u88ab\u7565\u8fc7\uff1a\u4f60\u5199\u4e86\u81ea\u5df1\u5f88\u7d2f\uff0c\u63a5\u7740\u5199\u4e86\u4f60\u7167\u6837\u628a\u4e8b\u505a\u4e86\u3002\u6ca1\u6709\u8ddf\u81ea\u5df1\u8fa9\u8bba\uff0c\u4e5f\u6ca1\u6709\u66ff\u505c\u4e0b\u6765\u627e\u7406\u7531\u3002\u53ea\u6709\u7d2f\uff0c\u548c\u4e0b\u4e00\u4ef6\u4e8b\u3002\u4fee\u884c\u591a\u534a\u5c31\u957f\u8fd9\u4e2a\u6837\u5b50\u2014\u2014\u4ece\u5916\u9762\u770b\u5e73\u5e73\u65e0\u5947\uff0c\u4ece\u91cc\u9762\u770b\u5c31\u662f\u5168\u90e8\u3002\u4f60\u4e5f\u770b\u89c1\u4e86\u90a3\u4e2a\u300c\u6ca1\u4eba\u9886\u60c5\u300d\u7684\u6545\u4e8b\u521a\u8981\u8d77\u5934\uff0c\u5728\u5b83\u53d8\u957f\u4e4b\u524d\u628a\u5b83\u653e\u4e0b\u4e86\u3002\u8fd9\u4e0d\u662f\u5c0f\u4e8b\u3002\u660e\u5929\u63a5\u7740\u5199\u3002'
+      }
     ]
   };
 
@@ -1607,8 +1653,13 @@
     'buddha.notGranted':  ['The buddha stays quiet — this page wasn’t allowed to ask.', '这一次没能请到回应。'],
     'buddha.rateLimited': ['Too much asked at once. Try again in a little while.', '问得太密了，过一会儿再试。'],
     'buddha.failed':      ['No answer came just now ({code}). Try again in a moment.', '暂时没有回应（{code}），过一会儿再试。'],
-    'buddha.noteDemo':    ['Demo mode — this shows a bundled sample reply. Connect a model to get a real one.',
-                           '演示模式——这里显示的是内置的示例回复。接上模型才是真的。'],
+    'buddha.unreachable': ['Nothing answered at {where}. Is it running, and started with OLLAMA_ORIGINS set?', '没有连上 {where}。它在跑吗？启动时加上 OLLAMA_ORIGINS 了吗？'],
+    'buddha.noteDemo':    ['Demo mode — no model is connected, so this shows a worked example instead of reading your page.',
+                           '演示模式——没有接模型，点下去会显示一个完整的示例，而不是读你这一页。'],
+    'buddha.noteDemoAfter': ['Demo mode — nothing was sent and your page was not read. Connect a model for a reply to what you wrote.',
+                           '演示模式——什么都没送出，也没有读你写的字。接上模型，才会得到对这一页的回应。'],
+    'buddha.demoFor':     ['Example — this is the entry it answers',
+                           '示例——它回应的是下面这段'],
     'buddha.alt':         ['A small seated buddha', '一尊小佛'],
 
     'sync.local':         ['saved in this browser', '记在这台设备上'],
@@ -3292,8 +3343,236 @@
   var sampleFn = null;
   var sampleSettled = false;
   var demoMode = false;
+  var demoChoice = null;      /* which bundled sample the demo picked */
   var asking = false;
 
+
+  /* ---------- retrieval over your own notes ----------
+     knowledge.local.js, when it is present, holds passages cut from your own
+     study material; tools/build-knowledge.py makes it from .docx files. For
+     each journal entry the closest passages are found and handed to the model
+     along with the entry, so the reply can reason in the terms you actually
+     study instead of generic ones. The file is gitignored — private teaching
+     material never reaches the repository, and never leaves the device either,
+     because the search runs here.
+
+     There are two ways to find them, and the honest summary is that the first
+     is free and weak and the second is good and costs a local model.
+
+     1. LEXICAL (always available). BM25 over character bigrams, so Chinese
+        needs no segmenter and the whole thing is a few hundred lines of
+        arithmetic over a hundred-odd passages — well under a millisecond, no
+        model, no index to download, no request.
+
+        Measured on this corpus: when an entry reuses the material's own
+        vocabulary it is excellent (an entry about having no energy in the
+        morning pulls exactly the passage on 内心没有力量, by a factor of three
+        over the runner-up). When an entry is ordinary narration — a row with
+        your mother, a late train — surface overlap collapses to the level of
+        accidental bigram collisions: fragments like 好像 or 着就 are rare in a
+        small corpus, so IDF rates them precious, and they drag in passages
+        about nothing related.
+
+        Which is why this is gated rather than tuned. Mean matched weight per
+        query term separates the two regimes (roughly 0.8–1.8 against 0.3–0.5),
+        so below KB_MIN nothing is returned at all and the prompt goes out
+        exactly as it would have. Handing the model three irrelevant passages
+        is worse than handing it none: it has been told to use them, and it
+        will try.
+
+     2. VECTORS (when you have Ollama). Embeddings compare meaning rather than
+        characters, which is precisely what the ordinary-narration case needs.
+        Run the builder with an embedding model and it stores a vector per
+        passage; the entry is then embedded at reply time and ranked by cosine.
+        Falls back to lexical whenever the vectors are absent, the model does
+        not match, or the call fails. */
+
+  var KB = null;
+  var KB_K = 3;            /* passages handed to the model */
+  var KB_FLOOR = 0.45;     /* drop a hit below this fraction of the best one */
+  var KB_MIN = 0.8;        /* lexical gate: mean matched weight per query term */
+  var KB_MIN_COS = 0.53;   /* vector gate: cosine with the entry. Measured on the
+                              eval set with bge-m3: every passage worth sending
+                              scored 0.544 or better, nothing off-topic got above
+                              0.509, so this sits in the middle of that gap. The
+                              number belongs to the model, not to the method —
+                              another embedding model puts its similarities on a
+                              different scale, so recalibrate with
+                              tools/eval-retrieval.js before trusting it. */
+  var KB_MIN_QUERY = 12;   /* never retrieve for an entry shorter than this */
+  var KB_STOP = 0.14;      /* ignore a gram occurring in more than this share */
+
+  function gramsOf(str) {
+    var s = String(str || ''), out = [], i, j;
+    var runs = s.replace(/[^\u3400-\u9fff]+/g, ' ').split(' ');
+    for (i = 0; i < runs.length; i++) {
+      var r = runs[i];
+      if (!r) continue;
+      if (r.length === 1) { out.push(r); continue; }
+      for (j = 0; j + 1 < r.length; j++) out.push(r.substr(j, 2));
+    }
+    var words = s.toLowerCase().match(/[a-z][a-z\']{2,}/g) || [];
+    for (i = 0; i < words.length; i++) out.push(words[i]);
+    return out;
+  }
+
+  function kbIndex() {
+    if (KB) return KB;
+    KB = { docs: [], idf: {}, df: {}, avg: 1, vectors: false };
+    var src = window.ENSO_KNOWLEDGE;
+    if (!src || !src.length) return KB;
+
+    var df = {}, total = 0, withVec = 0, i, j, g;
+    for (i = 0; i < src.length; i++) {
+      var text = (src[i] && src[i].text) || '';
+      if (!text) continue;
+      var grams = gramsOf(text), tf = {};
+      for (j = 0; j < grams.length; j++) tf[grams[j]] = (tf[grams[j]] || 0) + 1;
+      for (g in tf) if (tf.hasOwnProperty(g)) df[g] = (df[g] || 0) + 1;
+      var vec = src[i].vec && src[i].vec.length ? src[i].vec : null;
+      if (vec) withVec++;
+      KB.docs.push({ src: src[i].src || '', text: text, tf: tf, len: grams.length, vec: vec });
+      total += grams.length;
+    }
+    for (g in df) if (df.hasOwnProperty(g)) {
+      KB.idf[g] = Math.log(1 + (KB.docs.length - df[g] + 0.5) / (df[g] + 0.5));
+    }
+    KB.df = df;
+    KB.avg = KB.docs.length ? total / KB.docs.length : 1;
+    KB.vectors = KB.docs.length > 0 && withVec === KB.docs.length;
+    return KB;
+  }
+
+  /* Trims a ranked list to the passages worth sending. */
+  function kbTop(scored, k) {
+    if (!scored.length) return [];
+    scored.sort(function (a, c) { return c.score - a.score; });
+    var top = scored.slice(0, k || KB_K);
+    var floor = top[0].score * KB_FLOOR;
+    return top.filter(function (h) { return h.score >= floor; });
+  }
+
+  /* minScore overrides the gate; tools/eval-retrieval.js passes 0 to see the
+     raw scores, which is how KB_MIN was chosen rather than guessed. */
+  function lexicalHits(query, k, minScore) {
+    var gate = (minScore === undefined ? KB_MIN : minScore);
+    var kb = kbIndex();
+    if (!kb.docs.length) return [];
+
+    var qg = gramsOf(query);
+    if (qg.length < KB_MIN_QUERY) return [];
+
+    /* A bigram in a seventh of the passages is grammar, not subject matter. */
+    var cap = Math.max(4, kb.docs.length * KB_STOP);
+    var seen = {}, terms = [], i;
+    for (i = 0; i < qg.length; i++) {
+      var g = qg[i];
+      if (seen[g] || (kb.df[g] || 0) > cap) continue;
+      seen[g] = 1;
+      terms.push(g);
+    }
+    if (!terms.length) return [];
+
+    var k1 = 1.2, b = 0.6, scored = [];
+    for (i = 0; i < kb.docs.length; i++) {
+      var d = kb.docs[i], score = 0, norm = k1 * (1 - b + b * d.len / kb.avg);
+      for (var t = 0; t < terms.length; t++) {
+        var f = d.tf[terms[t]];
+        if (!f) continue;
+        score += (kb.idf[terms[t]] || 0) * (f * (k1 + 1)) / (f + norm);
+      }
+      if (score > 0) scored.push({ src: d.src, text: d.text, score: score / terms.length });
+    }
+
+    var top = kbTop(scored, k);
+    /* Nothing, rather than something irrelevant. */
+    if (!top.length || top[0].score < gate) return [];
+    return top;
+  }
+
+  function vectorHits(query, k) {
+    var kb = kbIndex();
+    var meta = window.ENSO_KNOWLEDGE_EMBED;
+    var model = ENSO_CONFIG.embedModel;
+
+    if (!kb.vectors || !meta || !model || meta.model !== model) {
+      return Promise.resolve(null);   /* null = could not try; [] = tried, nothing */
+    }
+    if (gramsOf(query).length < KB_MIN_QUERY) return Promise.resolve([]);
+
+    var url = String(ENSO_CONFIG.ollamaUrl || '').replace(/\/+$/, '') + '/api/embed';
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: model, input: query })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('embed_' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var q = d && d.embeddings && d.embeddings[0];
+      if (!q || !q.length) throw new Error('embed_empty');
+
+      var mag = 0, i;
+      for (i = 0; i < q.length; i++) mag += q[i] * q[i];
+      mag = Math.sqrt(mag) || 1;
+
+      var scored = [];
+      for (i = 0; i < kb.docs.length; i++) {
+        var v = kb.docs[i].vec;
+        if (!v || v.length !== q.length) continue;
+        var dot = 0;
+        for (var j = 0; j < v.length; j++) dot += v[j] * q[j];
+        var cos = dot / mag;                /* passage vectors are stored normalised */
+        if (cos > 0) scored.push({ src: kb.docs[i].src, text: kb.docs[i].text, score: cos });
+      }
+      var top = kbTop(scored, k);
+      if (!top.length || top[0].score < KB_MIN_COS) return [];
+      return top;
+    }, function () { return null; });
+  }
+
+  /* Formats the hits for the prompt. The instruction matters as much as the
+     passages: a model handed reference text reaches for it whether or not it
+     fits, and a forced citation reads worse than none. */
+  function formatNotes(hits) {
+    if (!hits || !hits.length) return '';
+
+    var body = hits.map(function (h) {
+      var tag = h.src || (lang === 'zh' ? '\u7b14\u8bb0' : 'notes');
+      return (lang === 'zh' ? '\u3010' + tag + '\u3011' : '[' + tag + '] ') + h.text;
+    }).join('\n\n');
+
+    if (lang === 'zh') {
+      return [
+        '',
+        '\u4e0b\u9762\u662f\u4ed6\u81ea\u5df1\u7684\u5b66\u4e60\u7b14\u8bb0\u91cc\uff0c\u4e0e\u4eca\u5929\u8fd9\u4e00\u9875\u6700\u76f8\u8fd1\u7684\u51e0\u6bb5\u3002',
+        '\u53ea\u6709\u5f53\u5b83\u4eec\u786e\u5b9e\u8bf4\u5230\u4ed6\u5199\u7684\u8fd9\u4ef6\u4e8b\u65f6\uff0c\u624d\u7528\u5176\u4e2d\u7684\u8bf4\u6cd5\u548c\u672f\u8bed\u53bb\u770b\u5b83\uff1b',
+        '\u4e0d\u76f8\u5e94\u5c31\u5b8c\u5168\u4e0d\u7528\uff0c\u4e5f\u4e0d\u8981\u63d0\u300c\u7b14\u8bb0\u300d\u300c\u8d44\u6599\u300d\u6216\u8005\u4f60\u770b\u8fc7\u4ec0\u4e48\u3002',
+        '\u8981\u628a\u8bdd\u8bf4\u6210\u4f60\u81ea\u5df1\u7684\u8bdd\uff0c\u4e0d\u8981\u6574\u6bb5\u7167\u6284\u3002',
+        '',
+        body
+      ].join('\n');
+    }
+    return [
+      '',
+      'Below are the passages from their own study notes closest to today\u2019s page.',
+      'Use the ideas and terms in them only where they genuinely describe what they wrote.',
+      'If nothing fits, ignore them entirely, and never mention notes, material or sources.',
+      'Put whatever you take into your own words; do not quote a passage wholesale.',
+      '',
+      body
+    ].join('\n');
+  }
+
+  /* Vectors when they are usable, lexical otherwise. Resolves to '' when
+     neither finds anything worth sending. */
+  function knowledgeFor(entry) {
+    if (!window.ENSO_KNOWLEDGE) return Promise.resolve('');
+    return vectorHits(entry, KB_K).then(function (hits) {
+      if (hits === null) hits = lexicalHits(entry, KB_K);
+      return formatNotes(hits);
+    });
+  }
 
   /* ---------- the prompt ----------
      A generic reflection frame ships with the repo. Drop a prompt.local.js
@@ -3302,7 +3581,7 @@
      See prompt.local.js.example. */
 
   var BUILTIN_PROMPT = {
-    en: function (entry, goalLine) {
+    en: function (entry, goalLine, notes) {
       return [
         'You are a calm, kind reader replying to one page of someone’s reflection journal.',
         'Warm, plain-spoken, unhurried. Never preachy, never ornate, never clinical.',
@@ -3330,13 +3609,14 @@
         'rather than argue with it. Say nothing that could be said to any other entry.',
         'No greeting, no sign-off, no headings, no lists, no emoji, no quotation marks around your reply.',
         goalLine,
+        notes,
         '',
         'Their reflection:',
         entry
       ].join('\n');
     },
 
-    zh: function (entry, goalLine) {
+    zh: function (entry, goalLine, notes) {
       return [
         '你是一位温和的读者，正在回应一位修行者今天写下的一页日记。',
         '语气温暖、平实、不急不躁。不说教，不浮夸，不冷硬。',
@@ -3363,6 +3643,7 @@
         '不要说换一篇日记也成立的话。',
         '不要问候语，不要落款，不要标题，不要列表，不要表情符号，不要给整段加引号。',
         goalLine,
+        notes,
         '',
         '他今天写的是：',
         entry
@@ -3386,7 +3667,35 @@
 
 
     var pack = (window.ENSO_PROMPT && window.ENSO_PROMPT[lang]) || BUILTIN_PROMPT[lang];
-    return pack(entry, goalLine);
+    return knowledgeFor(entry).then(function (notes) {
+      return pack(entry, goalLine, notes);
+    });
+  }
+
+  /* Which sample entry a given demo reply answers. Looked up rather than
+     remembered, so a reply read back from storage is still shown with its own
+     question instead of appearing to answer the page it sits under. */
+  function demoEntryFor(reply) {
+    var langs = [lang, 'en', 'zh'];
+    for (var L = 0; L < langs.length; L++) {
+      var pool = DEMO_SAMPLES[langs[L]] || [];
+      for (var i = 0; i < pool.length; i++) {
+        if (pool[i].reply === reply) return pool[i].entry;
+      }
+    }
+    return '';
+  }
+
+  function showDemoNote(reply) {
+    var box = document.getElementById('buddha-demo');
+    var sample = demoMode ? demoEntryFor(reply) : '';
+    if (!sample) { box.hidden = true; box.textContent = ''; return; }
+    box.textContent = '';
+    var head = document.createElement('b');
+    head.textContent = t('buddha.demoFor');
+    box.appendChild(head);
+    box.appendChild(document.createTextNode(sample));
+    box.hidden = false;
   }
 
   function renderBuddha() {
@@ -3433,11 +3742,15 @@
 
     if (saved) {
       document.getElementById('buddha-text').textContent = saved;
+      showDemoNote(saved);
       card.hidden = false;
       finish.hidden = true;
       again.hidden = !written;
       note.hidden = !written;
-      note.textContent = t('buddha.noteAgain');
+      /* In demo mode nothing was sent, so saying it will be sent again is
+         simply false — and this is the branch the reader is actually in once
+         a reply is on screen, which is where the demo label used to vanish. */
+      note.textContent = demoMode ? t('buddha.noteDemoAfter') : t('buddha.noteAgain');
     } else {
       card.hidden = true;
       finish.hidden = !written;
@@ -3464,12 +3777,19 @@
     card.hidden = false;
     figure.classList.add('thinking');
     text.textContent = t('buddha.thinking');
+    document.getElementById('buddha-demo').hidden = true;
 
     var body = document.querySelector('.journal-body');
     body.scrollTo({ top: body.scrollHeight, behavior: stillMotion ? 'auto' : 'smooth' });
 
-    sampleFn(buddhaPrompt(words), function (partial) { text.textContent = partial; })
-      .then(function (res) {
+    buddhaPrompt(words).then(function (prompt) {
+      return sampleFn(prompt, function (partial) {
+        text.textContent = partial;
+        /* Labelled from the first character, so the sample is never read as a
+           reply to the page it sits under, not even while it types out. */
+        if (demoMode && demoChoice) showDemoNote(demoChoice.reply);
+      });
+    }).then(function (res) {
       var reply = ((res && res.text) || '').trim();
       text.textContent = reply;
       page.comment = reply;
@@ -3481,7 +3801,9 @@
       var code = (err && err.code) || 'unknown';
       var partial = (err && err.text || '').trim();
 
-      if (code === 'not_granted') {
+      if (code === 'unreachable') {
+        text.textContent = t('buddha.unreachable', { where: (err && err.where) || '' });
+      } else if (code === 'not_granted') {
         text.textContent = t('buddha.notGranted');
       } else if (code === 'rate_limited') {
         text.textContent = t('buddha.rateLimited');
@@ -3520,15 +3842,17 @@
     renderBuddha();
   });
 
-  /* Three ways to get a reply, tried in order:
+  /* Four ways to get a reply, tried in order:
        1. your own endpoint, if ENSO_CONFIG.aiEndpoint is set
-       2. the Claude artifact capability, when the page runs inside one
-       3. the bundled sample replies, so the feature is visible to anyone */
+       2. Ollama on this machine, if ENSO_CONFIG.ollamaModel is set
+       3. the Claude artifact capability, when the page runs inside one
+       4. the bundled sample replies, so the feature is visible to anyone */
   function demoBackend() {
     demoMode = true;
     return function (prompt, onText) {
-      var pool = DEMO_REPLIES[lang] || DEMO_REPLIES.en;
-      var reply = pool[Math.floor(Math.random() * pool.length)];
+      var pool = DEMO_SAMPLES[lang] || DEMO_SAMPLES.en;
+      demoChoice = pool[Math.floor(Math.random() * pool.length)];
+      var reply = demoChoice.reply;
       return new Promise(function (resolve) {
         var i = 0;
         var timer = setInterval(function () {
@@ -3549,13 +3873,95 @@
       }).then(function (r) {
         if (!r.ok) return Promise.reject({ code: 'http_' + r.status });
         return r.json();
+      }, function () {
+        /* fetch rejects with a bare TypeError when the host refuses the
+           connection or CORS blocks it, and that carries no code of its own.
+           Reported as 'unknown' it tells you nothing; this is the single most
+           likely thing to go wrong when self-hosting, so it gets its own. */
+        return Promise.reject({ code: 'unreachable', where: url });
       }).then(function (d) { return { text: ((d && (d.reply || d.text)) || '').trim() }; });
+    };
+  }
+
+
+  /* Ollama serves a model from this machine, so with this backend the journal
+     never leaves the device — the one configuration in which the reply is as
+     private as the rest of the app. Ollama rejects cross-origin requests by
+     default, including from a page opened off a disk, so it has to be started
+     with this page's origin allowed:
+
+       OLLAMA_ORIGINS='*' ollama serve
+
+     Reasoning models wrap their scratch work in <think> tags; that is stripped
+     as it streams rather than after, so none of it is ever on screen. */
+  function ollamaClean(s) {
+    var t = String(s || '').replace(/<think>[\s\S]*?<\/think>/gi, '');
+    var open = t.toLowerCase().lastIndexOf('<think>');
+    if (open >= 0) t = t.slice(0, open);
+    return t.replace(/^\s+/, '');
+  }
+
+  function ollamaPiece(line) {
+    var s = (line || '').trim();
+    if (!s) return '';
+    try { var d = JSON.parse(s); return (d && d.response) || ''; } catch (e) { return ''; }
+  }
+
+  function ollamaBackend(base, model) {
+    var url = String(base || '').replace(/\/+$/, '') + '/api/generate';
+    return function (prompt, onText) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: model, prompt: prompt, stream: true })
+      }).then(null, function () {
+        return Promise.reject({ code: 'unreachable', where: url });
+      }).then(function (r) {
+        if (!r.ok) return Promise.reject({ code: 'ollama_' + r.status });
+        if (!r.body || !r.body.getReader) {
+          return r.text().then(function (t) {
+            var all = t.split('\n').map(ollamaPiece).join('');
+            if (onText) onText(ollamaClean(all));
+            return { text: ollamaClean(all).trim() };
+          });
+        }
+        var reader = r.body.getReader();
+        var dec = new TextDecoder();
+        var buf = '', out = '';
+        function flush(line) {
+          var piece = ollamaPiece(line);
+          if (!piece) return;
+          out += piece;
+          if (onText) onText(ollamaClean(out));
+        }
+        function pump() {
+          return reader.read().then(function (res) {
+            if (res.value) buf += dec.decode(res.value, { stream: true });
+            var lines = buf.split('\n');
+            buf = lines.pop();
+            for (var i = 0; i < lines.length; i++) flush(lines[i]);
+            if (!res.done) return pump();
+            flush(buf);
+            var text = ollamaClean(out).trim();
+            if (!text) return Promise.reject({ code: 'ollama_empty' });
+            return { text: text };
+          });
+        }
+        return pump();
+      });
     };
   }
 
   function connectAI() {
     if (ENSO_CONFIG.aiEndpoint) {
       sampleFn = endpointBackend(ENSO_CONFIG.aiEndpoint);
+      sampleSettled = true;
+      renderBuddha();
+      return;
+    }
+
+    if (ENSO_CONFIG.ollamaModel) {
+      sampleFn = ollamaBackend(ENSO_CONFIG.ollamaUrl, ENSO_CONFIG.ollamaModel);
       sampleSettled = true;
       renderBuddha();
       return;

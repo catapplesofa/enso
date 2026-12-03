@@ -1,0 +1,32 @@
+// knowledge.local.js.example
+//
+// index.html searches this file for the passages closest to a journal entry
+// and hands them to the model with the entry, so a reply can use the terms you
+// actually study. Generate the real one from your own material:
+//
+//     python3 tools/build-knowledge.py "Course One=notes.docx"
+//
+// knowledge.local.js is gitignored, so study material stays on your machine.
+// Nothing is uploaded: the search runs in the page.
+//
+// src   what the model is told a passage came from
+// text  the passage itself, 120–420 characters or so
+// vec   optional unit-length embedding, written by --embed. With vectors the
+//       match is by meaning; without them it is lexical, which is good when an
+//       entry reuses the material's wording and silent when it does not.
+
+window.ENSO_KNOWLEDGE = [
+  {
+    "src": "Course One",
+    "text": "A passage of your own study material. Keep each one long enough to stand on its own without the paragraphs around it, and short enough that most of it is on a single subject."
+  },
+  {
+    "src": "Course One",
+    "text": "Another passage. The builder cuts these at paragraph boundaries where it can, and at sentence ends when a paragraph runs long."
+  }
+];
+
+// With --embed, the builder also writes this, and the page checks it against
+// embedModel in config.local.js before trusting the vectors:
+//
+// window.ENSO_KNOWLEDGE_EMBED = { "model": "bge-m3", "dim": 1024 };

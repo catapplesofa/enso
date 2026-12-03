@@ -1,0 +1,27 @@
+// config.local.js.example
+//
+// Copy to config.local.js (gitignored) to choose where the reply comes from.
+// index.html loads it if it is there. Everything is optional.
+
+window.ENSO_CONFIG = {
+
+  // Your own server. It accepts POST {prompt} and returns {reply}. Keep the
+  // API key on the server; never in this file.
+  aiEndpoint: '',
+
+  // Or a model running on this machine through Ollama, in which case the
+  // journal never leaves the device. Pull it first:  ollama pull qwen3:8b
+  ollamaModel: '',
+
+  // Ollama refuses cross-origin requests by default, including from a page
+  // opened straight off a disk, so start it as:
+  //     OLLAMA_ORIGINS='*' ollama serve
+  ollamaUrl: 'http://localhost:11434',
+
+  // Retrieval over knowledge.local.js. Leave empty for lexical search, which
+  // needs nothing. To rank by meaning instead, build the index with vectors
+  //     ollama pull bge-m3
+  //     python3 tools/build-knowledge.py --embed bge-m3 your-notes.docx
+  // and name the same model here.
+  embedModel: ''
+};

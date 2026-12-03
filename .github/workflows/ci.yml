@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # No install step: the app has no dependencies and neither do its tests.
+      - name: Tests
+        run: node tests/run.js
+
+      - name: Build tool runs
+        run: python3 tools/build-knowledge.py --help > /dev/null
+
+      - name: Retrieval evaluation
+        run: |
+          if [ -f knowledge.local.js ]; then
+            node tools/eval-retrieval.js --min-recall 3
+          else
+            echo "Skipped: knowledge.local.js is built from private study material"
+            echo "and is gitignored, so it is never present here. The evaluation"
+            echo "runs on the author's machine; its results are in the README."
+            echo
+            echo "To run it on your own material:"
+            echo "  python3 tools/build-knowledge.py \"Label=notes.docx\""
+            echo "  node tools/eval-retrieval.js --verbose"
+          fi

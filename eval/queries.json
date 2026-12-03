@@ -1,0 +1,66 @@
+{
+  "_comment": [
+    "Journal entries written to exercise retrieval, with what should happen to each.",
+    "",
+    "'hit' means a passage should come back: the entry is about something the study",
+    "material covers AND reuses enough of its vocabulary for lexical search to see it.",
+    "'reject' means nothing should come back. Two different reasons are mixed in on",
+    "purpose, and the harness keeps them apart:",
+    "",
+    "  off-topic   the material genuinely says nothing about this. Rejecting is right.",
+    "  paraphrase  the material DOES cover this, but the entry says it in everyday",
+    "              words. Lexical search cannot see it and must stay quiet; the vector",
+    "              retriever should find it. Run with --embed to watch these flip.",
+    "",
+    "No passage text appears here, so this file carries none of the source material."
+  ],
+
+  "queries": [
+    { "id": "torpor",     "lang": "zh", "expect": "hit",    "topic": "no energy, cannot sit",
+      "text": "这几天早上起不来，打坐也坐不住，心里没有力气，什么都不想做，感觉被什么东西堵住了。" },
+
+    { "id": "complaint",  "lang": "zh", "expect": "hit",    "topic": "complaining, opposition",
+      "text": "今天一直在抱怨，觉得都是别人的问题，心里很多对立。" },
+
+    { "id": "vow",        "lang": "zh", "expect": "hit",    "topic": "weak resolve",
+      "text": "最近愿力不足，做事没有长远的发心，只想应付过去，精进力也提不起来。" },
+
+    { "id": "clarity",    "lang": "zh", "expect": "hit",    "topic": "noticing before it goes wrong",
+      "text": "今天有一刻挺清明的，事情开始走偏的时候我就看出来了，没有等到结果出来才知道。" },
+
+    { "id": "attention",  "lang": "zh", "expect": "hit",    "topic": "the five universal factors",
+      "text": "复盘了一下妄念升起的过程，作意之后受想思一路下去，中间那个卡点我还是没有看清楚。" },
+
+    { "id": "mother",     "lang": "zh", "expect": "reject", "why": "paraphrase",
+      "topic": "a row at home, told in plain language",
+      "text": "今天被我妈一句话点着了，火一下就上来了。回头想想，先是听到那句话，然后心里立刻定了她是在指责我，接着就想反驳。" },
+
+    { "id": "envy",       "lang": "zh", "expect": "reject", "why": "paraphrase",
+      "topic": "envy at work, told in plain language",
+      "text": "开会的时候同事的方案被夸了，我嘴上说恭喜，心里一直在挑他的毛病，后来才发现自己是不舒服。" },
+
+    { "id": "pride",      "lang": "zh", "expect": "reject", "why": "paraphrase",
+      "topic": "feeling superior, told in plain language",
+      "text": "讲课的时候我发现自己有点得意，觉得别人不如我懂，总想比别人强一点。" },
+
+    { "id": "commute",    "lang": "zh", "expect": "reject", "why": "off-topic",
+      "topic": "an ordinary day",
+      "text": "今天地铁很挤，上班迟到了五分钟，中午和同事吃了面，晚上回家早睡了。" },
+
+    { "id": "homework",   "lang": "zh", "expect": "reject", "why": "off-topic",
+      "topic": "an ordinary evening",
+      "text": "陪孩子写作业，写到九点，他有点困，我也有点困，就让他先睡了。" },
+
+    { "id": "short",      "lang": "zh", "expect": "reject", "why": "off-topic",
+      "topic": "too short to retrieve on",
+      "text": "今天还好。" },
+
+    { "id": "temper-en",  "lang": "en", "expect": "reject", "why": "paraphrase",
+      "topic": "English entry against a Chinese corpus",
+      "text": "Nearly lost my temper over a sentence today. I saw it coming before it reached my mouth, waited two seconds, and let it go." },
+
+    { "id": "tired-en",   "lang": "en", "expect": "reject", "why": "paraphrase",
+      "topic": "English entry about the torpor case",
+      "text": "No strength in me these past few mornings. I could not sit, could not start anything, as though something were blocking the way." }
+  ]
+}
