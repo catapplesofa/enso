@@ -932,6 +932,31 @@
     color: var(--ink-faint);
   }
 
+  /* The demo notice was set in the same faint 11.5px as every other hint, so a
+     reader took a bundled sample for a reply to their own page. What it says
+     is the one thing on screen they cannot afford to miss, so it reads as a
+     notice rather than a footnote. */
+  .buddha-note.demo {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-left: 3px solid var(--gold);
+    background: rgba(171, 138, 72, 0.09);
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-muted);
+  }
+
+  .buddha-note.demo b {
+    display: inline-block;
+    margin-right: 9px;
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
   .buddha-card {
     display: flex;
     gap: 20px;
@@ -1669,10 +1694,11 @@
     'buddha.rateLimited': ['Too much asked at once. Try again in a little while.', '问得太密了，过一会儿再试。'],
     'buddha.failed':      ['No answer came just now ({code}). Try again in a moment.', '暂时没有回应（{code}），过一会儿再试。'],
     'buddha.unreachable': ['Nothing answered at {where}. Is it running, and started with OLLAMA_ORIGINS set?', '没有连上 {where}。它在跑吗？启动时加上 OLLAMA_ORIGINS 了吗？'],
-    'buddha.noteDemo':    ['Demo mode — no model is connected, so this shows a worked example instead of reading your page.',
-                           '演示模式——没有接模型，点下去会显示一个完整的示例，而不是读你这一页。'],
-    'buddha.noteDemoAfter': ['Demo mode — nothing was sent and your page was not read. Connect a model for a reply to what you wrote.',
-                           '演示模式——什么都没送出，也没有读你写的字。接上模型，才会得到对这一页的回应。'],
+    'buddha.demoBadge':   ['Demo mode', '演示模式'],
+    'buddha.noteDemo':    ['No model is connected, so this shows a worked example instead of reading your page.',
+                           '没有接模型，点下去会显示一个完整的示例，而不是读你这一页。'],
+    'buddha.noteDemoAfter': ['Nothing was sent and your page was not read. Connect a model for a reply to what you wrote.',
+                           '什么都没送出，也没有读你写的字。接上模型，才会得到对这一页的回应。'],
     'buddha.demoFor':     ['Example — this is the entry it answers',
                            '示例——它回应的是下面这段'],
     'buddha.alt':         ['A small seated buddha', '一尊小佛'],
@@ -3734,6 +3760,18 @@
     return t('buddha.consentLead') + line + t('buddha.consentTail');
   }
 
+  /* A demo notice carries a badge and its own styling; every other hint stays
+     the quiet footnote it was. */
+  function setNote(el, key, asDemo) {
+    el.classList.toggle('demo', !!asDemo);
+    if (!asDemo) { el.textContent = t(key); return; }
+    el.textContent = '';
+    var badge = document.createElement('b');
+    badge.textContent = t('buddha.demoBadge');
+    el.appendChild(badge);
+    el.appendChild(document.createTextNode(t(key)));
+  }
+
   function renderBuddha() {
     if (asking) return;
     var block = document.getElementById('buddha-block');
@@ -3769,7 +3807,7 @@
       finish.hidden = true;
       again.hidden = true;
       note.hidden = false;
-      note.textContent = t('buddha.noteOff');
+      setNote(note, 'buddha.noteOff', false);
       return;
     }
 
@@ -3787,13 +3825,13 @@
       /* In demo mode nothing was sent, so saying it will be sent again is
          simply false — and this is the branch the reader is actually in once
          a reply is on screen, which is where the demo label used to vanish. */
-      note.textContent = demoMode ? t('buddha.noteDemoAfter') : t('buddha.noteAgain');
+      setNote(note, demoMode ? 'buddha.noteDemoAfter' : 'buddha.noteAgain', demoMode);
     } else {
       card.hidden = true;
       finish.hidden = !written;
       again.hidden = true;
       note.hidden = !written;
-      note.textContent = demoMode ? t('buddha.noteDemo') : t('buddha.noteSend');
+      setNote(note, demoMode ? 'buddha.noteDemo' : 'buddha.noteSend', demoMode);
     }
   }
 

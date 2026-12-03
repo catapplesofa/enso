@@ -111,6 +111,42 @@ describe('demo mode');
     ok(after[1].includes('\u6ca1'), 'the Chinese note should say nothing was sent');
   });
 
+  test('the demo notice is marked out, ordinary hints are not', () => {
+    /* It used to be set in the same faint 11.5px as every other hint, which is
+       how a bundled sample came to be read as a reply to someone's own page.
+       The styling hook and the badge are what make it a notice. */
+    const el = { cls: new Set(), kids: [], textContent: '',
+                 classList: { toggle(n, on) { on ? el.cls.add(n) : el.cls.delete(n); } },
+                 appendChild(n) { el.kids.push(n); } };
+    const doc = { createElement: () => ({ textContent: '' }),
+                  createTextNode: (v) => ({ textContent: v }), getElementById: () => el };
+    const mod = h.build([h.obj('STR'), h.fn('t'), h.fn('setNote')],
+                        { lang: 'en', document: doc });
+
+    mod.setNote(el, 'buddha.noteDemoAfter', true);
+    ok(el.cls.has('demo'), 'a demo notice needs the styling hook');
+    ok(el.kids.length === 2, 'it should carry a badge and the sentence');
+    eq(el.kids[0].textContent, 'Demo mode', 'the badge');
+    ok(/nothing was sent/i.test(el.kids[1].textContent), 'and the sentence');
+
+    el.kids = [];
+    mod.setNote(el, 'buddha.noteSend', false);
+    ok(!el.cls.has('demo'), 'an ordinary hint must stay an ordinary hint');
+    ok(el.kids.length === 0, 'and carry no badge');
+  });
+
+  test('the notice is styled apart from ordinary hints', () => {
+    ok(/\.buddha-note\.demo\s*\{/.test(h.src), 'no .buddha-note.demo rule exists');
+    const rule = h.src.slice(h.src.indexOf('.buddha-note.demo {'));
+    const body = rule.slice(0, rule.indexOf('}'));
+    ok(/border-left/.test(body) && /background/.test(body),
+       'the notice should be set apart, not merely recoloured');
+    const base = h.src.slice(h.src.indexOf('.buddha-note {'));
+    const baseSize = parseFloat((base.match(/font-size:\s*([\d.]+)px/) || [])[1]);
+    const demoSize = parseFloat((body.match(/font-size:\s*([\d.]+)px/) || [])[1]);
+    ok(demoSize > baseSize, `the notice (${demoSize}px) should be larger than a hint (${baseSize}px)`);
+  });
+
   test('the sample is shown with its own question, not bare', () => {
     const box = { hidden: true, textContent: '', kids: [],
                   appendChild(n) { this.kids.push(n); } };
