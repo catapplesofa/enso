@@ -262,11 +262,20 @@ cannot sit, no strength, something blocking the way.
 
 | | |
 |---|---|
-| lexical | 1 passage · course one · **1.75** — on waking with no strength, and what blocks it |
+| lexical | 1 passage · **1.75** — on waking with no strength, and what blocks it |
 | dense | 3 passages · 0.67, 0.66, 0.65 — that passage, plus tiredness as dissipated energy, and resolve failing when heart-strength is low |
 
 Both fire, and lexical scores it at twice its own threshold, because the entry
 happens to reach for the words the material uses.
+
+A note on the numbers, since the two columns are not on the same scale and
+cannot be compared with each other. Each score belongs to one passage, best
+first, and at most three come back. **Lexical** is mean BM25 weight per query
+term, and the gate is **0.8**. **Dense** is cosine similarity between the entry
+and the passage — in principle −1 to 1, on this corpus useful between about
+0.45 and 0.75 — and the gate is **0.53**. A score under its gate is not
+returned, which is what *silent* means below: not that nothing was found, but
+that nothing found was good enough to send.
 
 **The same kind of moment in everyday language** — a sentence from her mother
 set it off, the writer decided she was being accused, wanted to argue back,
@@ -325,6 +334,10 @@ method. Dense retrieval crosses it without being asked to:
 | no strength these past few mornings | silent | 3 passages · 0.62, 0.58, 0.58 |
 | nearly lost my temper, waited, said nothing | silent | 3 passages · 0.57, 0.55, 0.55 |
 | crowded train, late, noodles, early night | silent | **silent** |
+
+The silent row is the gate doing its job rather than the retriever coming up
+empty: the three nearest passages scored 0.465, 0.465 and 0.463, all under the
+0.53 threshold, so none was sent and the reply was written without them.
 
 The same A/B as above, in English — same model, same prompt, differing only by
 whether the passages were present:
