@@ -10,7 +10,7 @@ window.ENSO_CONFIG = {
   aiEndpoint: '',
 
   // Or a model running on this machine through Ollama, in which case the
-  // journal never leaves the device. Pull it first:  ollama pull qwen3:8b
+  // journal never leaves the device. Pull it first:  ollama pull qwen3:4b
   ollamaModel: '',
 
   // Ollama refuses cross-origin requests by default, including from a page

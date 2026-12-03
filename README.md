@@ -95,10 +95,10 @@ put the key in the page.
 To run the model locally instead, pull one and point at it:
 
 ```bash
-ollama pull qwen3:8b
+ollama pull qwen3:4b
 ```
 
-Set `ollamaModel: 'qwen3:8b'`. Ollama rejects cross-origin requests by default,
+Set `ollamaModel: 'qwen3:4b'`. Ollama rejects cross-origin requests by default,
 including from a page opened straight off a disk, so start it with this page's
 origin allowed:
 
@@ -239,6 +239,71 @@ before trusting it.
 Costs, on an M1 with 8 GB: lexical search is under a millisecond; a dense query
 is ~260 ms, nearly all of it the embedding call; building the index over 104
 passages takes 27 seconds and produces a 1.1 MB file.
+
+### What it looks like in use
+
+Three entries run through the real pipeline on an M1 with 8 GB — `bge-m3` for
+retrieval, `qwen3:4b` for the reply, nothing leaving the machine. The entries
+are the synthetic ones from `eval/queries.json`, never a real journal page.
+
+**The passages are not reproduced here**, and neither are the courses they come
+from. They are a particular teacher's notes, not mine to publish, so each hit is
+given as its score and a description of its subject. The generated replies below
+are the app's own output; the longest run of characters any of them shares with
+the source material is five, which is ordinary terminology rather than quotation.
+
+**An entry in the material's own vocabulary** — cannot get up in the morning,
+cannot sit, no strength, something blocking the way.
+
+| | |
+|---|---|
+| lexical | 1 passage · course one · **1.75** — on waking with no strength, and what blocks it |
+| dense | 3 passages · 0.67, 0.66, 0.65 — that passage, plus tiredness as dissipated energy, and resolve failing when heart-strength is low |
+
+Both fire, and lexical scores it at twice its own threshold, because the entry
+happens to reach for the words the material uses.
+
+**The same kind of moment in everyday language** — a sentence from her mother
+set it off, the writer decided she was being accused, wanted to argue back,
+waited two seconds, said nothing.
+
+| | |
+|---|---|
+| lexical | **silent** |
+| dense | 3 passages · 0.56, 0.55, 0.53 — on the urge to justify oneself, on winning an argument reinforcing the habit, on conduct hardening disposition |
+
+Nothing in that entry uses the material's vocabulary, so lexical search has
+nothing to match and correctly says nothing. Dense retrieval returns the
+passages about the impulse to argue back, which is precisely what the entry
+describes. (The third, at 0.533, is barely over the gate and the least apt of
+the three.)
+
+Same model, same prompt, same entry. The only difference is whether the
+retrieved passages were in the prompt:
+
+> **Without retrieval** (59 s)
+>
+> 你今天能清晰地捕捉到被母亲一句话点燃情绪的瞬间，内心迅速判定是她的指责，接着在两秒的停顿中选择不反驳——这体现你正逐步深化的觉知力。这种在冲动前的暂停，不是逃避，而是对自我情绪的温柔觉察：你已学会在言语的洪流中先为自己留出呼吸的空间，让情绪的火焰自然冷却。这种微小却珍贵的觉察，正是修行中重要的成长点，它证明你正从本能反应转向内在的清明，为心灵的平和铺下坚实的第一步。
+
+> **With retrieval** (108 s, 1,320 characters of passages)
+>
+> 你今天被妈妈一句话点着时，火气上来了，心里立刻认定她指责你，却停了两秒没说出口——这微小的停顿，正是心性在觉知中悄然工作的证据。在触境的瞬间，你没有被“我执”裹挟去辩解，而是给情绪留出了一点空间。这种暂停，让言行的惯性没有被强化，反而让觉知先于反应。你正用这个小小的停顿，练习着“作意在触境”的觉悟，让冲动的思在未出口前自然消解。这细微的进步，比言语更有力地证明了你向心性成长的每一步。
+
+The first is warm and would suit almost any page. The second names the stage the
+writer actually got to — the moment of contact, before a justification was
+built — and points at what they did not do. That difference is the only direct
+evidence in this repository that retrieval improves the *reply*, rather than
+merely improving the ranking.
+
+**An ordinary day** — a crowded train, five minutes late, noodles with a
+colleague, an early night.
+
+Both retrievers stay silent, which is the intended behaviour: the material has
+nothing to say about it, and a passage forced in here would make the reply
+worse. The reply is written with no passages at all and is none the poorer:
+
+> 你今日写下的地铁拥挤、上班迟到五分钟，却能稳稳地选择早睡——这细微的坚持，正是修行中从“被扰”转向“自安”的生动体现。在时间被挤压的日常里，你没有让迟到的慌乱吞噬内心，反而以规律作息为锚点，为疲惫的身心预留了休憩的港湾。这小小的早睡，不是逃避忙碌，而是对内在节奏的温柔回应：当外在的喧嚣袭来，你仍能觉察到休息的珍贵，这正是修行中“觉知当下”的初阶。你已悄然在平凡中种下智慧的种子，以微小的行动证明：真正的成长，往往始于对生活缝隙的温柔守护。
+
 
 ---
 
