@@ -138,6 +138,65 @@ describe('demo mode');
   });
 }
 
+/* ---------------------------------------------------------------- consent */
+describe('the consent card tells the truth');
+{
+  /* It used to name Claude whatever was actually answering. With Ollama the
+     writing never leaves the machine; with an endpoint it goes to a server the
+     reader chose; in demo mode nothing is sent at all. Three readers in four
+     were told the wrong destination, on the one card whose entire job is to
+     say where their journal goes. */
+  const consentFor = (backendKind, cfg, lang = 'en') => h.build(
+    [h.obj('STR'), h.fn('t'), h.fn('consentText')],
+    { lang, backendKind, ENSO_CONFIG: cfg, URL }
+  ).consentText();
+
+  const OLLAMA = { ollamaModel: 'qwen3:4b', aiEndpoint: '' };
+  const ENDPOINT = { ollamaModel: '', aiEndpoint: 'https://reply.example.com/v1/ask' };
+
+  test('only the Claude backend claims to send anything to Claude', () => {
+    ok(consentFor('claude', {}).includes('Claude'), 'the Claude backend should say so');
+    for (const [kind, cfg] of [['ollama', OLLAMA], ['endpoint', ENDPOINT], ['demo', {}]]) {
+      ok(!consentFor(kind, cfg).includes('Claude'),
+         `the ${kind} backend must not tell the reader their journal goes to Claude`);
+    }
+  });
+
+  test('a local model is described as staying local', () => {
+    const text = consentFor('ollama', OLLAMA);
+    ok(text.includes('qwen3:4b'), 'it should name the model');
+    ok(/no further|this computer/.test(text), 'it should say the writing stays on the machine');
+  });
+
+  test('an endpoint is named by host, never by full URL with path', () => {
+    const text = consentFor('endpoint', ENDPOINT);
+    ok(text.includes('reply.example.com'), 'it should name the host');
+    ok(!text.includes('/v1/ask'), 'the path is noise on a consent card');
+  });
+
+  test('demo mode promises nothing is sent', () => {
+    const text = consentFor('demo', {});
+    ok(/nowhere/.test(text), 'it should say the writing goes nowhere');
+    const zh = consentFor('demo', {}, 'zh');
+    ok(zh.includes('不会发到任何地方'), 'and the same in Chinese');
+  });
+
+  test('a malformed endpoint does not break the card', () => {
+    const text = consentFor('endpoint', { aiEndpoint: 'not a url', ollamaModel: '' });
+    ok(text.length > 80, 'the card must still render');
+    ok(text.includes('not a url'), 'falling back to the raw value is fine; throwing is not');
+  });
+
+  test('the card is built at render time, not filled in statically', () => {
+    /* Which backend answered is only known once the Claude capability has
+       resolved, so a static data-i18n fill would always show the wrong one. */
+    ok(!/data-i18n-html="buddha\.consent/.test(h.src),
+       'the consent paragraph must not be filled from a static key');
+    ok(h.src.includes("consent.querySelector('p').innerHTML = consentText()"),
+       'renderBuddha should build it');
+  });
+}
+
 /* ------------------------------------------------------------------ lotus */
 describe('the lotus');
 {

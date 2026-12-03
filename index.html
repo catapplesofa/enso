@@ -1407,7 +1407,7 @@
 
       <div class="buddha-block" id="buddha-block" hidden>
         <div class="buddha-consent" id="buddha-consent" hidden>
-          <p data-i18n-html="buddha.consent"></p>
+          <p></p>
           <div class="buddha-consent-actions">
             <button type="button" class="pill" id="buddha-yes" data-i18n="buddha.yes">Yes, let him reply</button>
             <button type="button" class="text-btn quiet" id="buddha-no" data-i18n="buddha.no">Not for me</button>
@@ -1637,8 +1637,23 @@
     'reader.optionalChant': ['Text to read while you chant (optional).', '念诵时看的文字（可不填）。'],
     'reader.optionalCopy':  ['Text to read while you copy (optional).', '抄写时看的文字（可不填）。'],
 
-    'buddha.consent':     ['<strong>Would you like a word back?</strong> If you turn this on, tapping “I have finished for today” sends that day’s writing — and your goal, if you have set one — to Claude, which reads it and replies. Nothing is sent while you write, and nothing is sent at all while this is off. The reply is kept with that day’s entry, and you can change your mind whenever you like.',
-                           '<strong>要不要一句回应？</strong>打开之后，只有当你点「今天写完了」，这一页的文字和你设定的目标才会发给 Claude，由它读过回你一句。写字的时候不会送出，关着的时候一个字也不会送出。回应会和这一页一起留下，随时可以改主意。'],
+    /* The consent card used to name Claude whichever backend was running. With
+       Ollama the writing never leaves the machine, with an endpoint it goes to
+       a server the reader chose, and in demo mode nothing is sent at all — so
+       three readers in four were told the wrong destination. The sentence that
+       names it is now picked from the backend that actually answered. */
+    'buddha.consentLead': ['<strong>Would you like a word back?</strong> Turn this on and, when you tap “I have finished for today”, that day’s writing — and your goal, if you have set one — ',
+                           '<strong>要不要一句回应？</strong>打开之后，当你点「今天写完了」时，这一页的文字和你设定的目标'],
+    'buddha.toClaude':    ['goes to Claude, which reads it and replies.',
+                           '会发给 Claude，由它读过回你一句。'],
+    'buddha.toOllama':    ['goes to the model running on this computer ({where}), and no further.',
+                           '会交给这台电脑上跑的模型（{where}），不会离开这台设备。'],
+    'buddha.toEndpoint':  ['goes to the server you configured ({where}).',
+                           '会发给你自己配置的服务器（{where}）。'],
+    'buddha.toNowhere':   ['goes nowhere at all: no model is connected, so you will see a bundled example instead of a reply to your page.',
+                           '不会发到任何地方——没有接模型，你看到的会是一段内置示例，而不是对这一页的回应。'],
+    'buddha.consentTail': [' Nothing is sent while you write, and nothing is sent at all while this is off. The reply is kept with that day’s entry, and you can change your mind whenever you like.',
+                           '写字的时候不会送出，关着的时候一个字也不会送出。回应会和这一页一起留下，随时可以改主意。'],
     'buddha.yes':         ['Yes, let him reply', '好，请他回应'],
     'buddha.no':          ['Not for me', '不用了'],
     'buddha.finish':      ['I have finished for today', '今天写完了'],
@@ -3344,6 +3359,7 @@
   var sampleSettled = false;
   var demoMode = false;
   var demoChoice = null;      /* which bundled sample the demo picked */
+  var backendKind = '';       /* 'claude' | 'ollama' | 'endpoint' | 'demo' */
   var asking = false;
 
 
@@ -3698,6 +3714,26 @@
     box.hidden = false;
   }
 
+  /* Names the destination the backend will actually use. Built at render
+     time rather than filled in statically, because the Claude capability is
+     resolved asynchronously and the answer is not known when the page loads. */
+  function consentText() {
+    var where = '';
+    var line;
+    if (backendKind === 'ollama') {
+      line = t('buddha.toOllama', { where: ENSO_CONFIG.ollamaModel });
+    } else if (backendKind === 'endpoint') {
+      try { where = new URL(ENSO_CONFIG.aiEndpoint).host; }
+      catch (e) { where = ENSO_CONFIG.aiEndpoint; }
+      line = t('buddha.toEndpoint', { where: where });
+    } else if (backendKind === 'claude') {
+      line = t('buddha.toClaude');
+    } else {
+      line = t('buddha.toNowhere');
+    }
+    return t('buddha.consentLead') + line + t('buddha.consentTail');
+  }
+
   function renderBuddha() {
     if (asking) return;
     var block = document.getElementById('buddha-block');
@@ -3714,6 +3750,7 @@
 
     // Never on until it has been explained and chosen.
     if (!state.buddhaAsked) {
+      consent.querySelector('p').innerHTML = consentText();
       consent.hidden = false;
       card.hidden = true;
       finish.hidden = true;
@@ -3849,6 +3886,7 @@
        4. the bundled sample replies, so the feature is visible to anyone */
   function demoBackend() {
     demoMode = true;
+    backendKind = 'demo';
     return function (prompt, onText) {
       var pool = DEMO_SAMPLES[lang] || DEMO_SAMPLES.en;
       demoChoice = pool[Math.floor(Math.random() * pool.length)];
@@ -3954,6 +3992,7 @@
 
   function connectAI() {
     if (ENSO_CONFIG.aiEndpoint) {
+      backendKind = 'endpoint';
       sampleFn = endpointBackend(ENSO_CONFIG.aiEndpoint);
       sampleSettled = true;
       renderBuddha();
@@ -3961,6 +4000,7 @@
     }
 
     if (ENSO_CONFIG.ollamaModel) {
+      backendKind = 'ollama';
       sampleFn = ollamaBackend(ENSO_CONFIG.ollamaUrl, ENSO_CONFIG.ollamaModel);
       sampleSettled = true;
       renderBuddha();
@@ -3969,6 +4009,7 @@
 
     if (window.claude && typeof window.claude.use === 'function') {
       window.claude.use('sample').then(function (s) {
+        if (s) backendKind = 'claude';
         sampleFn = s
           ? function (prompt, onText) {
               return s(prompt, { modelTier: 'default', onText: function (e) { onText(e.text); } });
