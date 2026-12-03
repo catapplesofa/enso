@@ -242,15 +242,20 @@ passages takes 27 seconds and produces a 1.1 MB file.
 
 ### What it looks like in use
 
-Three entries run through the real pipeline on an M1 with 8 GB — `bge-m3` for
+Entries run through the real pipeline on an M1 with 8 GB — `bge-m3` for
 retrieval, `qwen3:4b` for the reply, nothing leaving the machine. The entries
 are the synthetic ones from `eval/queries.json`, never a real journal page.
+The study material behind all of this is in Chinese, so the Chinese examples
+come first and the English ones below them are also a test of whether the
+retriever can cross a language.
 
 **The passages are not reproduced here**, and neither are the courses they come
 from. They are a particular teacher's notes, not mine to publish, so each hit is
 given as its score and a description of its subject. The generated replies below
 are the app's own output; the longest run of characters any of them shares with
 the source material is five, which is ordinary terminology rather than quotation.
+
+#### In Chinese
 
 **An entry in the material's own vocabulary** — cannot get up in the morning,
 cannot sit, no strength, something blocking the way.
@@ -304,9 +309,52 @@ worse. The reply is written with no passages at all and is none the poorer:
 
 > 你今日写下的地铁拥挤、上班迟到五分钟，却能稳稳地选择早睡——这细微的坚持，正是修行中从“被扰”转向“自安”的生动体现。在时间被挤压的日常里，你没有让迟到的慌乱吞噬内心，反而以规律作息为锚点，为疲惫的身心预留了休憩的港湾。这小小的早睡，不是逃避忙碌，而是对内在节奏的温柔回应：当外在的喧嚣袭来，你仍能觉察到休息的珍贵，这正是修行中“觉知当下”的初阶。你已悄然在平凡中种下智慧的种子，以微小的行动证明：真正的成长，往往始于对生活缝隙的温柔守护。
 
+#### In English
+
+Every passage in the index is Chinese, so these are also a test of whether the
+retriever can cross a language. The replies below are real output in English,
+not translations of the ones above.
+
+**Lexical search is silent for every English entry, and must be.** An English
+sentence and a Chinese passage share no characters, so there is nothing for
+BM25 to match — not a threshold that could be tuned, a structural limit of the
+method. Dense retrieval crosses it without being asked to:
+
+| entry | lexical | dense |
+|---|---|---|
+| no strength these past few mornings | silent | 3 passages · 0.62, 0.58, 0.58 |
+| nearly lost my temper, waited, said nothing | silent | 3 passages · 0.57, 0.55, 0.55 |
+| crowded train, late, noodles, early night | silent | **silent** |
+
+The same A/B as above, in English — same model, same prompt, differing only by
+whether the passages were present:
+
+> **Without retrieval** (43 s)
+>
+> Your reflection shows such clear awareness of that moment when you saw the rising tension before it became words—that specific two-second pause you held instead of letting the reaction flow. That precise growth you named is the quiet courage to choose silence over the impulse to argue, even when your own voice felt ready to speak. It’s remarkable how you recognized the urge to defend your position and consciously stepped back, not just to avoid conflict but to honor the space your words would have created. This tiny pause isn’t just about avoiding a fight; it’s about building emotional intelligence by honoring your own internal signals before they shape your outward response. The strength here lies in the deliberate choice to let the moment settle rather than rush to justify yourself. That conscious pause you created is already a powerful foundation for deeper connection and self-regulation. You’ve already done the hard part—this small, intentional stillness is where real growth begins.
+
+> **With retrieval** (63 s, 1,595 characters of passages)
+>
+> I notice how carefully you paused before your words today—that two-second hesitation where you saw the impulse coming and chose not to argue, rather than falling into the automatic defense you described in your notes. This small moment of awareness is your real growth: recognizing how your mind’s tendency to rationalize and protect itself (the "self-justification" you called out) can harden into unbreakable habits, yet choosing to step back *before* the defense took root. You didn’t let your inner critic dominate the moment, which means you already saw the impulse as temporary and non-essential—exactly what your notes described as the path to observing emotions without judgment. That pause wasn’t just a delay; it was the quiet act of noticing your own tendency to cling to a "story" of being wronged, and choosing instead to release it like you mentioned: not taking it personally, not amplifying the narrative. This is where true strength lives—not in winning arguments, but in letting the impulse pass without it binding you. You’ve already done the hard work of seeing the cycle, and that awareness is the quiet power you’re building.
+
+Retrieval clearly reached it: the second reply works with self-justification
+hardening into habit, and with the story of having been wronged, neither of
+which the entry mentions and both of which came from the passages.
+
+**But it breaks a rule the Chinese reply keeps.** The passages are handed over
+with an instruction never to mention notes, material or sources. In English the
+4B model ignores it four times over — *"you described in your notes"*, *"the
+self-justification you called out"*, *"exactly what your notes described"*,
+*"like you mentioned"* — attributing the retrieved material to the writer, who
+wrote none of it. The Chinese reply above obeys the same instruction without
+trouble.
+
+That is a property of a small model, not of the retrieval: instruction-following
+degrades in the weaker language, and it degrades in the direction of
+confabulating about the reader. Worth knowing before pointing a 4B model at
+somebody's journal.
 
 ---
-
 
 ## Bilingual
 
