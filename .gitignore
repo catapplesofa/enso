@@ -1,0 +1,19 @@
+# Your own teaching material and prompt — never committed.
+prompt.local.js
+
+# Local configuration (API endpoints, keys)
+config.local.js
+.env
+.env.*
+
+# Exported journals, should you ever put one here
+*.md.backup
+export-*.md
+export-*.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

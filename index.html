@@ -1,0 +1,3965 @@
+<meta charset="utf-8">
+<title>Ensō</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Serif+TC:wght@400;600&family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #efece3;
+    --surface: #e6e1d2;
+    --ink: #2b2823;
+    --ink-muted: #736c5e;
+    --ink-faint: #a39b89;
+    --accent: #6f8161;
+    --accent-deep: #4d5b41;
+    --accent-soft: #c7d0ba;
+    --line: #d6d0bf;
+    --gold: #ab8a48;
+    --gold-soft: #e4d5ac;
+    --petal-outer: #fbf8f1;
+    --petal-inner: #fefdf9;
+    --petal-edge: #c2a26a;
+    --buddha-skin: #ecd5b2;
+    --buddha-hair: #494134;
+    --paper: #f7f5ee;
+    --rule: #cfd6de;
+    --rule-margin: #d9a9a2;
+    --focus: #4d5b41;
+    --danger: #a4503f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1a16;
+      --surface: #262319;
+      --ink: #e9e3d3;
+      --ink-muted: #a79f8b;
+      --ink-faint: #6e6858;
+      --accent: #93a682;
+      --accent-deep: #b9c9a8;
+      --accent-soft: #3a4230;
+      --line: #38332a;
+      --gold: #cbaa64;
+      --gold-soft: #4a3f26;
+      --petal-outer: #e2d9c3;
+      --petal-inner: #f1ead8;
+      --petal-edge: #b1905a;
+      --buddha-skin: #dcc19a;
+      --buddha-hair: #322c22;
+      --paper: #22201a;
+      --rule: #3b3931;
+      --rule-margin: #5d4038;
+      --focus: #b9c9a8;
+      --danger: #c9786a;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1c1a16;
+    --surface: #262319;
+    --ink: #e9e3d3;
+    --ink-muted: #a79f8b;
+    --ink-faint: #6e6858;
+    --accent: #93a682;
+    --accent-deep: #b9c9a8;
+    --accent-soft: #3a4230;
+    --line: #38332a;
+    --gold: #cbaa64;
+    --gold-soft: #4a3f26;
+    --petal-outer: #e2d9c3;
+    --petal-inner: #f1ead8;
+    --petal-edge: #b1905a;
+    --buddha-skin: #dcc19a;
+    --buddha-hair: #322c22;
+    --paper: #22201a;
+    --rule: #3b3931;
+    --rule-margin: #5d4038;
+    --focus: #b9c9a8;
+    --danger: #c9786a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 58px 24px 86px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 34px 16px 62px; }
+  }
+
+  .page { width: 100%; max-width: 620px; }
+
+  body.zh { font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif; }
+  body.zh .serif,
+  body.zh .reader-inner,
+  body.zh .journal-text { font-family: "Songti SC", "SimSun", "Noto Serif CJK SC", serif; }
+  body.zh .journal-text { font-family: "Kaiti SC", "KaiTi", "STKaiti", "Songti SC", serif; }
+  body.zh .reminder { font-size: 17px; }
+  body.zh .journal-prompt { letter-spacing: 0.02em; }
+
+  .serif {
+    font-family: "Shippori Mincho", "Noto Serif SC", "Noto Serif TC", "Songti SC", "Hiragino Mincho ProN", serif;
+  }
+
+  /* ---------- header ---------- */
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+
+  .topbar-goal {
+    min-width: 0;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-goal .left { color: var(--gold); }
+
+  .topbar-link {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+
+  .topbar-link:hover { color: var(--accent-deep); }
+  #lang-toggle { letter-spacing: 0.1em; }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: center;
+    margin: 0 0 30px;
+  }
+
+  .lotus-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 34px;
+  }
+
+  .lotus-svg { width: 212px; height: 212px; display: block; }
+
+  @media (max-width: 420px) {
+    .lotus-svg { width: 178px; height: 178px; }
+  }
+
+  .petal {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+    stroke: var(--petal-edge);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    transition: transform 0.85s cubic-bezier(.2,.75,.25,1), opacity 0.85s ease;
+  }
+
+  .petal { fill: var(--petal-outer); }
+  .petal.r1, .petal.r2, .petal.r3 { fill: var(--petal-inner); }
+
+  .lotus-svg.blooming .petal { transition-delay: var(--d, 0s); }
+  .lotus-svg.celebrate { animation: bloomGlow 1.3s ease; }
+
+  @keyframes bloomGlow {
+    0% { filter: drop-shadow(0 0 0 transparent); }
+    40% { filter: drop-shadow(0 0 12px var(--gold-soft)); }
+    100% { filter: drop-shadow(0 0 0 transparent); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petal { transition: none; }
+    .lotus-svg.celebrate { animation: none; }
+  }
+
+  .pod { fill: var(--accent); }
+  .seed { fill: var(--gold-soft); }
+
+  .streak-num {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px;
+  }
+
+  .streak-label {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 7px;
+  }
+
+  .bloom-progress {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-btn {
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+
+  .text-btn:disabled {
+    opacity: 0.28;
+    cursor: default;
+    text-decoration: none;
+  }
+
+  /* the glow and gold tips of a later lotus */
+
+  .lotus-glow { fill: url(#lotusGlow); opacity: 0; transition: opacity 1.2s ease; }
+  .glow-in { stop-color: var(--gold-soft); stop-opacity: 0.75; }
+  .glow-mid { stop-color: var(--gold-soft); stop-opacity: 0.2; }
+  .glow-out { stop-color: var(--gold-soft); stop-opacity: 0; }
+  .pg-base { stop-color: var(--petal-outer); }
+  .pg-mid { stop-color: var(--petal-inner); }
+  .pg-tip { stop-color: var(--gold-soft); }
+
+  .tier-2 .petal.r0,
+  .tier-2 .petal.r1 { fill: url(#petalGold); }
+  .tier-2 .petal { stroke-width: 0.9; }
+
+  .tier-3 .petal.r0,
+  .tier-3 .petal.r1,
+  .tier-3 .petal.r2 { fill: url(#petalGold); }
+  .tier-3 .petal.r3 { fill: var(--gold-soft); stroke: var(--gold); }
+  .tier-3 .petal { stroke-width: 0.75; }
+
+  .pod-crown {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 0.9;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .tier-3 .pod-crown { opacity: 0.6; }
+
+  /* the collection of finished lotuses */
+
+  .collection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    min-height: 6px;
+  }
+
+  .mini-lotus { width: 34px; height: 34px; display: block; }
+  .mini-lotus .petal {
+    transition: none;
+    fill: var(--gold-soft);
+    stroke: var(--gold);
+    stroke-width: 1.4;
+  }
+  .mini-lotus .mini-pod { fill: var(--gold); }
+
+  .collection-label {
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+
+  .lake-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin: 26px 0 32px;
+  }
+
+  .lake.stage-2 { height: 128px; }
+  .lake.stage-3 { height: 152px; }
+
+  .lake {
+    display: block;
+    width: 100%;
+    height: 104px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+
+  .lake-label {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 480px) {
+    .lake { height: 86px; }
+  }
+
+  .reminder-label {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 10px;
+  }
+
+  .reminder {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.65;
+    margin: 0 auto 40px;
+    max-width: 440px;
+    text-wrap: balance;
+  }
+
+  .divider {
+    width: 100%;
+    height: 6px;
+    margin: 0 0 30px;
+    background-image: radial-gradient(circle, var(--line) 1px, transparent 1.2px);
+    background-size: 10px 6px;
+    background-position: center;
+    background-repeat: repeat-x;
+  }
+
+  /* ---------- blocks ---------- */
+
+  .block { margin-bottom: 40px; }
+
+  .block-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+
+  .block-head h2 { font-size: 20px; font-weight: 600; margin: 0; }
+
+  .block-sub {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin: 0 0 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--accent-deep);
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .text-btn:hover { text-decoration: underline; }
+  .text-btn.quiet { color: var(--ink-faint); }
+  .text-btn.warn { color: var(--danger); }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- chant cards ---------- */
+
+  .chant {
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--line);
+  }
+  .chant:last-child { border-bottom: 1px solid var(--line); }
+
+  .chant-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .chant-head h3 { font-size: 18px; font-weight: 500; margin: 0; }
+
+  .goal-pill {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .week { display: flex; gap: 8px; margin: 14px 0 20px; }
+
+  .week .bead {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: transparent;
+  }
+  .week .bead.partial { background: var(--accent-soft); border-color: var(--accent-soft); }
+  .week .bead.done { background: var(--accent); border-color: var(--accent); }
+  .week .bead.is-today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent-soft); }
+
+  .mala-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+
+  .bead-tap { width: 112px; height: 112px; position: relative; flex-shrink: 0; }
+  .bead-tap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .bead-tap circle { fill: none; }
+  .bead-tap .track { stroke: var(--line); stroke-width: 4; }
+  .bead-tap .fill {
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+  }
+  .bead-tap.met .fill { stroke: var(--gold); }
+  @media (prefers-reduced-motion: reduce) { .bead-tap .fill { transition: none; } }
+
+  .bead-btn {
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform 0.1s ease;
+    font-family: inherit;
+  }
+  .bead-btn:active { transform: scale(0.94); }
+  .bead-btn .count {
+    font-family: "Shippori Mincho", "Noto Serif TC", serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .bead-btn .of-target { font-size: 10px; color: var(--ink-faint); margin-top: 4px; }
+  .bead-btn.pulse { animation: pulse 0.6s ease; }
+
+  @keyframes pulse {
+    0% { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 0 var(--gold-soft); }
+    40% { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 12px var(--gold-soft); }
+    100% { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 0 transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bead-btn:active { transform: none; }
+    .bead-btn.pulse { animation: none; }
+  }
+
+  .mala-actions { display: flex; flex-direction: column; gap: 3px; min-width: 150px; }
+  .mala-actions .progress-text { font-size: 14px; margin: 0 0 2px; font-variant-numeric: tabular-nums; }
+  .mala-actions .streak-text { font-size: 12px; color: var(--ink-muted); margin: 0 0 6px; }
+  .mala-actions .streak-text.is-active { color: var(--gold); }
+  .mala-actions .text-btn { align-self: flex-start; }
+
+  /* ---------- sutra copying ---------- */
+
+  .sutra-row {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .sutra-row:last-child { border-bottom: 1px solid var(--line); }
+
+  .sutra-num {
+    font-family: "Shippori Mincho", "Noto Serif TC", serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--gold);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sutra-info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .sutra-name { font-size: 16px; font-weight: 500; }
+  .sutra-meta { font-size: 11.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+  .strip { display: flex; gap: 4px; margin-top: 2px; }
+  .strip .mark {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .strip .mark.one { background: var(--gold-soft); }
+  .strip .mark.many { background: var(--gold); }
+
+  .sutra-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .sutra-sub-actions { display: flex; align-items: center; gap: 12px; }
+
+  .pill {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    align-self: flex-start;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .pill:hover { border-color: var(--accent); }
+  .pill:active { background: var(--accent-soft); }
+  .pill.gold { align-self: flex-end; }
+  .pill.gold:hover { border-color: var(--gold); }
+  .pill.gold:active { background: var(--gold-soft); }
+
+  @media (max-width: 480px) {
+    .sutra-row { grid-template-columns: 44px 1fr; }
+    .sutra-num { font-size: 26px; }
+    .sutra-actions {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .pill.gold { align-self: center; }
+  }
+
+  /* ---------- edit mode ---------- */
+
+  .edit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .edit-row:last-of-type { border-bottom: 1px solid var(--line); }
+
+  .edit-row input[type="text"] {
+    flex: 1;
+    min-width: 140px;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: "Shippori Mincho", "Noto Serif TC", serif;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 5px 2px;
+  }
+
+  .edit-row input[type="number"] {
+    width: 56px;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    padding: 5px 2px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edit-row input:focus { outline: none; border-color: var(--accent); }
+  .edit-row .unit { font-size: 12.5px; color: var(--ink-muted); }
+
+  .edit-hint {
+    width: 100%;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ink-faint);
+    margin: 2px 0 0;
+  }
+
+  .edit-row textarea {
+    width: 100%;
+    min-height: 74px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", serif;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink);
+    padding: 9px 11px;
+    resize: vertical;
+  }
+  .edit-row textarea:focus { outline: none; border-color: var(--accent); }
+
+  .add-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 16px 0 0;
+  }
+  .add-form input[type="text"] {
+    flex: 1;
+    min-width: 150px;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: "Shippori Mincho", "Noto Serif TC", serif;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 5px 2px;
+  }
+  .add-form input[type="number"] {
+    width: 56px;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    text-align: center;
+    color: var(--ink);
+    padding: 5px 2px;
+  }
+  .add-form input:focus { outline: none; border-color: var(--accent); }
+  .add-form .unit { font-size: 12.5px; color: var(--ink-muted); }
+  .add-form button {
+    font-family: inherit;
+    font-size: 13px;
+    background: none;
+    border: none;
+    color: var(--accent-deep);
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+
+  .empty {
+    padding: 26px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    text-align: center;
+  }
+
+  /* ---------- journal ---------- */
+
+  .notebook-btn {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .notebook-btn svg { width: 24px; height: 24px; }
+  .nb-page { fill: var(--petal-outer); stroke: var(--petal-edge); stroke-width: 1; }
+  .nb-spine { fill: var(--accent); }
+  .nb-ring { fill: var(--gold); }
+  .nb-line { stroke: var(--ink-faint); stroke-width: 1.2; stroke-linecap: round; fill: none; }
+  .notebook-btn:hover .nb-line { stroke: var(--ink-muted); }
+
+  .cal {
+    position: absolute;
+    top: 54px;
+    left: 16px;
+    z-index: 5;
+    width: 268px;
+    padding: 14px 14px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.13);
+  }
+
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .cal-month {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  .cal-dow {
+    font-size: 9.5px;
+    text-align: center;
+    color: var(--ink-faint);
+    padding-bottom: 4px;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+
+  .cal-day:disabled { opacity: 0.25; cursor: default; }
+  .cal-day.in-goal { background: var(--gold-soft); }
+  .cal-day.has-entry { color: var(--ink); font-weight: 500; }
+
+  .cal-day.has-entry::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 3.5px;
+    height: 3.5px;
+    margin-left: -1.75px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .cal-day.is-today { box-shadow: inset 0 0 0 1px var(--ink-faint); }
+  .cal-day.is-open { background: var(--accent); color: var(--bg); }
+  .cal-day.is-open::after { background: var(--bg); }
+  .cal-day:hover:not(:disabled):not(.is-open) { background: var(--accent-soft); }
+
+  .cal-foot {
+    margin: 10px 0 0;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .page-flip {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 34px;
+    height: 56px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ink-faint);
+    cursor: pointer;
+  }
+
+  .page-flip.left { left: 2px; }
+  .page-flip.right { right: 2px; }
+  .page-flip:hover:not(:disabled) { color: var(--accent-deep); }
+  .page-flip:disabled { opacity: 0.16; cursor: default; }
+
+  .journal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 52px 40px 40px;
+  }
+
+  .journal-inner {
+    width: 100%;
+    max-width: 33em;
+    margin: 0 auto;
+  }
+
+  .goal-strip {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .goal-text {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .goal-form {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: -12px 0 26px;
+  }
+
+  .goal-form input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 5px 2px;
+  }
+
+  .goal-form input:focus { outline: none; border-color: var(--accent); }
+
+  .goal-form select {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+  }
+
+  .journal-epigraph {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin: 0 0 5px;
+  }
+
+  .journal-subtitle {
+    font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", serif;
+    font-size: 12.5px;
+    letter-spacing: 0.18em;
+    color: var(--ink-faint);
+    margin: 0 0 26px;
+  }
+
+  .journal-prompt {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+    margin: 0 0 32px;
+    white-space: nowrap;
+  }
+
+  .journal-prompt.editing {
+    white-space: normal;
+    outline: none;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 5px;
+    cursor: text;
+  }
+
+  /* the little buddha */
+
+  .buddha-block { margin-top: 26px; }
+
+  .buddha-consent {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  .buddha-consent p {
+    margin: 0 0 15px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-muted);
+  }
+
+  .buddha-consent strong { color: var(--ink); font-weight: 500; }
+
+  .buddha-consent-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .buddha-note {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--ink-faint);
+  }
+
+  .buddha-card {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .buddha-figure { flex-shrink: 0; width: 88px; }
+  .buddha { display: block; width: 88px; height: auto; }
+
+  .b-halo { fill: var(--gold-soft); opacity: 0.5; }
+  .b-petal { fill: var(--petal-outer); stroke: var(--petal-edge); stroke-width: 1; }
+  .b-robe { fill: var(--accent); }
+  .b-skin { fill: var(--buddha-skin); }
+  .b-hair { fill: var(--buddha-hair); }
+  .b-urna { fill: var(--gold); }
+  .b-line {
+    fill: none;
+    stroke: var(--buddha-hair);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .buddha-figure.thinking .buddha { animation: breathe 2.8s ease-in-out infinite; }
+
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.015); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .buddha-figure.thinking .buddha { animation: none; }
+  }
+
+  .buddha-text {
+    margin: 0;
+    font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", serif;
+    font-size: 15px;
+    line-height: 1.95;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    min-width: 0;
+  }
+
+  .buddha-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 480px) {
+    .buddha-card { gap: 14px; }
+    .buddha-figure, .buddha { width: 66px; }
+  }
+
+  .journal-text {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    border: none;
+    background: transparent;
+    resize: none;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", serif;
+    font-size: 17px;
+    /* an exact line height, so the ruled lines land under the writing */
+    line-height: 34px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    /* one blank rule at the top; the bottom padding keeps the line
+       being written clear of the edge. Both are whole rules, so the
+       lines stay aligned with the writing. */
+    padding: 34px 14px 136px 40px;
+    border-radius: 3px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to bottom, transparent 0, transparent 33px, var(--rule) 33px, var(--rule) 34px),
+      linear-gradient(to right, transparent 0, transparent 27px, var(--rule-margin) 27px, var(--rule-margin) 28px, transparent 28px);
+    background-size: 100% 34px;
+    background-repeat: repeat;
+  }
+
+  .journal-text.plain {
+    background: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .journal-text::-webkit-scrollbar { display: none; }
+  .journal-text:focus { outline: none; }
+  .journal-text::placeholder { color: var(--ink-faint); }
+
+  .journal-state {
+    flex: 1;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 480px) {
+    .journal-prompt { font-size: 23px; }
+    .journal-body { padding: 36px 32px 48px; }
+    .page-flip { width: 26px; font-size: 22px; }
+  }
+
+  /* ---------- reading view ---------- */
+
+  .reader {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .reader-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    gap: 12px;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .reader-kicker {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  .reader-name {
+    font-size: 15px;
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .size-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .size-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+  .reader-scroll { flex: 1; overflow-y: auto; padding: 34px 24px 40px; }
+
+  .reader-inner {
+    max-width: 33em;
+    margin: 0 auto;
+    font-family: "Noto Serif SC", "Songti SC", "Shippori Mincho", "Noto Serif TC", serif;
+  }
+
+  .reader-heading {
+    text-align: center;
+    font-size: 1.1em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin: 0 0 1.2em;
+  }
+
+  .reader-text p {
+    margin: 0 0 0.9em;
+    line-height: 1.95;
+    letter-spacing: 0.04em;
+    text-align: justify;
+  }
+  .reader-text p:last-child { margin-bottom: 0; }
+
+  .phrases { text-align: left; }
+
+  .phrase {
+    display: inline-block;
+    vertical-align: top;
+    text-align: center;
+    margin: 0 0.7em 1em 0;
+  }
+
+  .phrase-zh {
+    display: block;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .phrase-py {
+    display: block;
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 0.46em;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+    margin-top: 0.35em;
+    white-space: nowrap;
+  }
+
+  .no-pinyin .phrase-py { display: none; }
+  .no-pinyin .phrase { margin-bottom: 0.55em; }
+
+  .reader-missing {
+    text-align: center;
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--ink-muted);
+    max-width: 30em;
+    margin: 0 auto;
+  }
+
+  .reader-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .reader-progress {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reader-action {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s ease;
+  }
+  .reader-action:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .reader-action:active { transform: none; } }
+
+  [hidden] { display: none !important; }
+
+  footer.note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.75;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  footer.note .note-text { margin: 0 0 12px; }
+  footer.note .sync-note { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.04em; }
+  footer.note .text-btn { font-size: 11.5px; }
+</style>
+
+<div class="page">
+  <nav class="topbar">
+    <span class="topbar-goal" id="topbar-goal"></span>
+    <button type="button" class="topbar-link" id="journal-open" data-i18n="nav.journal">Journal</button>
+    <button type="button" class="topbar-link" id="lang-toggle">中文</button>
+  </nav>
+
+  <p class="eyebrow" id="today-label"></p>
+
+  <div class="lotus-wrap">
+    <svg class="lotus-svg" id="lotus" viewBox="0 0 200 200" role="img" aria-labelledby="lotus-title">
+      <title id="lotus-title" data-i18n="lotus.alt"></title>
+      <defs>
+        <radialGradient id="lotusGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" class="glow-in"></stop>
+          <stop offset="62%" class="glow-mid"></stop>
+          <stop offset="100%" class="glow-out"></stop>
+        </radialGradient>
+        <linearGradient id="petalGold" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" class="pg-base"></stop>
+          <stop offset="58%" class="pg-mid"></stop>
+          <stop offset="100%" class="pg-tip"></stop>
+        </linearGradient>
+      </defs>
+      <circle class="lotus-glow" id="lotus-glow" cx="100" cy="100" r="96"></circle>
+      <g id="petal-field"></g>
+      <circle class="pod-crown" cx="100" cy="100" r="19.5"></circle>
+      <circle class="pod" cx="100" cy="100" r="13.5"></circle>
+      <circle class="seed" cx="100" cy="94.5" r="1.5"></circle>
+      <circle class="seed" cx="95" cy="99.5" r="1.5"></circle>
+      <circle class="seed" cx="105" cy="99.5" r="1.5"></circle>
+      <circle class="seed" cx="97" cy="105" r="1.5"></circle>
+      <circle class="seed" cx="103.5" cy="105" r="1.5"></circle>
+    </svg>
+    <span class="streak-num serif" id="streak-num">0</span>
+    <span class="streak-label" data-i18n="lotus.daysKept">days kept</span>
+    <span class="bloom-progress" id="bloom-progress"></span>
+    <div class="collection" id="collection"></div>
+  </div>
+
+  <div class="lake-wrap">
+    <canvas class="lake" id="lake" aria-hidden="true"></canvas>
+    <span class="lake-label" id="lake-label"></span>
+  </div>
+
+  <p class="reminder-label" data-i18n="reminder.label">Today's reminder</p>
+  <p class="reminder serif" id="reminder-text"></p>
+
+  <div class="divider" role="presentation"></div>
+
+  <section class="block">
+    <div class="block-head">
+      <h2 class="serif" data-i18n="sec.chanting">Chanting</h2>
+      <button type="button" class="text-btn" id="chant-edit">edit goals</button>
+    </div>
+    <p class="block-sub" id="chant-sub"></p>
+    <div id="chant-list"></div>
+    <form class="add-form" id="chant-add" hidden>
+      <input type="text" id="chant-add-name" data-i18n-ph="chant.phName" data-i18n-aria="chant.nameLabel" maxlength="40" autocomplete="off" />
+      <input type="number" id="chant-add-target" min="1" max="1080" value="1" data-i18n-aria="chant.timesLabel" />
+      <span class="unit" data-i18n="unit.perDay">× per day</span>
+      <button type="submit" data-i18n="btn.add">add</button>
+    </form>
+  </section>
+
+  <div class="divider" role="presentation"></div>
+
+  <section class="block">
+    <div class="block-head">
+      <h2 class="serif" data-i18n="sec.dedication">Dedication</h2>
+      <button type="button" class="text-btn" id="dedi-edit">edit</button>
+    </div>
+    <p class="block-sub" id="dedi-sub"></p>
+    <div id="dedi-list"></div>
+    <form class="add-form" id="dedi-add" hidden>
+      <input type="text" id="dedi-add-name" data-i18n-ph="dedi.phName" data-i18n-aria="dedi.nameLabel" maxlength="40" autocomplete="off" />
+      <input type="number" id="dedi-add-target" min="1" max="1080" value="1" data-i18n-aria="chant.timesLabel" />
+      <span class="unit">× per day</span>
+      <button type="submit">add</button>
+    </form>
+  </section>
+
+  <div class="divider" role="presentation"></div>
+
+  <section class="block">
+    <div class="block-head">
+      <h2 class="serif" data-i18n="sec.copying">Copying sutras</h2>
+      <button type="button" class="text-btn" id="sutra-edit">edit</button>
+    </div>
+    <p class="block-sub" id="sutra-sub"></p>
+    <div id="sutra-list"></div>
+    <form class="add-form" id="sutra-add" hidden>
+      <input type="text" id="sutra-add-name" data-i18n-ph="sutra.phName" data-i18n-aria="sutra.nameLabel" maxlength="40" autocomplete="off" />
+      <button type="submit">add</button>
+    </form>
+  </section>
+
+  <footer class="note">
+    <p class="note-text" data-i18n="footer.note"></p>
+    <p class="sync-note" id="sync-note" data-i18n="sync.local">saved in this browser</p>
+    <div id="reset-slot"></div>
+  </footer>
+</div>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-name" hidden>
+  <div class="reader-bar">
+    <span class="reader-kicker" id="reader-kicker"></span>
+    <span class="reader-name serif" id="reader-name"></span>
+    <button type="button" class="text-btn quiet" id="pinyin-toggle" hidden>hide pinyin</button>
+    <button type="button" class="size-btn" id="size-down" data-i18n-aria="reader.smaller">A−</button>
+    <button type="button" class="size-btn" id="size-up" data-i18n-aria="reader.larger">A+</button>
+    <button type="button" class="text-btn" id="reader-close" data-i18n="btn.close">close</button>
+  </div>
+  <div class="reader-scroll">
+    <div class="reader-inner" id="reader-inner"></div>
+  </div>
+  <div class="reader-foot">
+    <span class="reader-progress" id="reader-progress"></span>
+    <button type="button" class="reader-action" id="reader-action"></button>
+  </div>
+</div>
+
+<div class="reader" id="journal" role="dialog" aria-modal="true" aria-labelledby="journal-title" hidden>
+  <div class="reader-bar">
+    <button type="button" class="notebook-btn" id="notebook-btn" data-i18n-aria="journal.past">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect class="nb-page" x="5" y="3" width="14.5" height="18" rx="1.6"></rect>
+        <rect class="nb-spine" x="5" y="3" width="3.6" height="18" rx="1.6"></rect>
+        <circle class="nb-ring" cx="6.8" cy="7" r="0.85"></circle>
+        <circle class="nb-ring" cx="6.8" cy="12" r="0.85"></circle>
+        <circle class="nb-ring" cx="6.8" cy="17" r="0.85"></circle>
+        <path class="nb-line" d="M10.8 8.5h6"></path>
+        <path class="nb-line" d="M10.8 12h6"></path>
+        <path class="nb-line" d="M10.8 15.5h4"></path>
+      </svg>
+    </button>
+    <span class="reader-kicker" id="journal-date"></span>
+    <span class="journal-state" id="journal-state"></span>
+    <button type="button" class="text-btn" id="new-page" data-i18n="btn.newPage">new page</button>
+    <button type="button" class="text-btn quiet" id="paper-toggle">plain page</button>
+    <button type="button" class="text-btn quiet" id="prompt-edit">edit prompt</button>
+    <button type="button" class="text-btn" id="journal-close" data-i18n="btn.close">close</button>
+  </div>
+  <div class="cal" id="cal" hidden>
+    <div class="cal-head">
+      <button type="button" class="text-btn quiet" id="cal-prev" data-i18n-aria="cal.prev">‹</button>
+      <span class="cal-month" id="cal-month"></span>
+      <button type="button" class="text-btn quiet" id="cal-next" data-i18n-aria="cal.next">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <p class="cal-foot" id="cal-foot"></p>
+  </div>
+
+  <button type="button" class="page-flip left" id="flip-prev" data-i18n-aria="journal.earlier">‹</button>
+  <button type="button" class="page-flip right" id="flip-next" data-i18n-aria="journal.later">›</button>
+
+  <div class="journal-body">
+    <div class="journal-inner">
+      <div class="journal-head">
+      <div class="goal-strip">
+        <span class="goal-text" id="goal-display"></span>
+        <button type="button" class="text-btn quiet" id="goal-edit">set a goal</button>
+      </div>
+
+      <form class="goal-form" id="goal-form" hidden>
+        <input type="text" id="goal-input" data-i18n-ph="goal.ph" data-i18n-aria="goal.label" maxlength="60" autocomplete="off" />
+        <select id="goal-days" data-i18n-aria="goal.howLong">
+          <option value="7" data-i18n="goal.d7">7 days</option>
+          <option value="30" selected data-i18n="goal.d30">1 month</option>
+          <option value="49" data-i18n="goal.d49">49 days</option>
+          <option value="100" data-i18n="goal.d100">100 days</option>
+        </select>
+        <button type="submit" class="text-btn" data-i18n="btn.keep">keep</button>
+        <button type="button" class="text-btn quiet" id="goal-clear" data-i18n="btn.clear">clear</button>
+      </form>
+
+      <p class="journal-epigraph" id="journal-epigraph"></p>
+      <p class="journal-subtitle" id="journal-subtitle">人与心斗，其乐无穷</p>
+      <h2 class="journal-prompt serif" id="journal-title">How have you grown inwardly today?</h2>
+      </div>
+
+      <textarea class="journal-text" id="journal-text" data-i18n-ph="journal.ph" data-i18n-aria="journal.label"></textarea>
+
+      <div class="buddha-block" id="buddha-block" hidden>
+        <div class="buddha-consent" id="buddha-consent" hidden>
+          <p data-i18n-html="buddha.consent"></p>
+          <div class="buddha-consent-actions">
+            <button type="button" class="pill" id="buddha-yes" data-i18n="buddha.yes">Yes, let him reply</button>
+            <button type="button" class="text-btn quiet" id="buddha-no" data-i18n="buddha.no">Not for me</button>
+          </div>
+        </div>
+
+        <button type="button" class="pill" id="finish-btn" data-i18n="buddha.finish">I have finished for today</button>
+        <p class="buddha-note" id="buddha-note" hidden></p>
+
+        <div class="buddha-card" id="buddha-card" hidden>
+          <div class="buddha-figure" id="buddha-figure">
+            <svg class="buddha" viewBox="0 0 120 132" role="img" data-i18n-aria="buddha.alt">
+              <circle class="b-halo" cx="60" cy="44" r="31"></circle>
+
+              <ellipse class="b-petal" cx="33" cy="112" rx="15" ry="7"></ellipse>
+              <ellipse class="b-petal" cx="87" cy="112" rx="15" ry="7"></ellipse>
+              <ellipse class="b-petal" cx="60" cy="114" rx="18" ry="8"></ellipse>
+
+              <path class="b-robe" d="M60 60 C44 60 32 78 29 100 C42 107 78 107 91 100 C88 78 76 60 60 60 Z"></path>
+              <ellipse class="b-skin" cx="60" cy="96" rx="11" ry="5"></ellipse>
+
+              <circle class="b-skin" cx="60" cy="44" r="21"></circle>
+              <ellipse class="b-skin" cx="38.5" cy="48" rx="3.6" ry="8"></ellipse>
+              <ellipse class="b-skin" cx="81.5" cy="48" rx="3.6" ry="8"></ellipse>
+              <path class="b-hair" d="M39.9 38 A21 21 0 0 1 80.1 38 Z"></path>
+              <circle class="b-hair" cx="60" cy="22" r="6.5"></circle>
+              <circle class="b-urna" cx="60" cy="40" r="1.6"></circle>
+              <path class="b-line" d="M48 46 q4.5 4 9 0"></path>
+              <path class="b-line" d="M63 46 q4.5 4 9 0"></path>
+              <path class="b-line" d="M53.5 55 q6.5 5.5 13 0"></path>
+            </svg>
+          </div>
+          <p class="buddha-text" id="buddha-text"></p>
+        </div>
+
+        <div class="buddha-actions">
+          <button type="button" class="text-btn quiet" id="buddha-again" data-i18n="buddha.again" hidden>ask again</button>
+          <button type="button" class="text-btn quiet" id="buddha-toggle"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="prompt.local.js" onerror="void 0"></script>
+<script>
+(function () {
+  /* Set an endpoint to run the reply through your own server (it should accept
+     POST {prompt} and return {reply}). Left empty, the page uses the Claude
+     artifact capability when it is running inside one, and otherwise falls back
+     to the bundled sample replies so the feature can still be seen. */
+  var ENSO_CONFIG = window.ENSO_CONFIG || { aiEndpoint: '' };
+
+  var DEMO_REPLIES = {
+    en: [
+      'You noticed the irritation before it reached your mouth — that pause is the whole thing, and it was not there a month ago. What struck me is that you stayed with the discomfort long enough to describe where it sat in your chest, instead of hunting for who caused it. That turn, from the other person back to your own experience, is where clarity actually grows. Tomorrow it may not come as easily; it does not need to. Looking this way, again and again, is what makes it steady. Keep going.',
+      'The part worth keeping is small and easy to miss: you wrote that you were tired, and then you wrote what you did anyway. No argument with yourself, no case for why it was reasonable to stop. Just the tiredness, and the next thing. Much of practice looks exactly like that — unremarkable from outside, and the whole work from inside. You also saw the story starting, the one about not being appreciated, and you set it down before it got long. That is not nothing. Write again tomorrow.'
+    ],
+    zh: [
+      '你在话出口之前先看见了那股火——这一停顿就是全部，而一个月前它还不在。更难得的是，你没有急着去找是谁惹了你，而是停在那份不舒服上，把它压在胸口哪个位置都写清楚了。从对方身上转回自己的感受，清明就是从这一转里长出来的。明天未必还能这么顺，也不必。这样一次次地看，它才会稳。继续。',
+      '值得留下的那一点很小，容易被略过：你写了自己很累，接着写了你照样把事做了。没有跟自己辩论，也没有替停下来找理由。只有累，和下一件事。修行多半就长这个样子——从外面看平平无奇，从里面看就是全部。你也看见了那个「没人领情」的故事刚要起头，在它变长之前把它放下了。这不是小事。明天接着写。'
+    ]
+  };
+
+  var STORAGE_KEY = 'enso-practice-v3';
+
+  /* ---------- language ---------- */
+
+  var STR = {
+    'nav.journal':        ['Journal', '日记'],
+    'lotus.daysKept':     ['days kept', '已成之日'],
+    'lotus.petals':       ['{a} / {b} petals', '{a} / {b} 瓣'],
+    'lotus.fullBloom':    ['{b} / {b} · in full bloom', '{b} / {b} · 全开'],
+    'lotus.earned':       ['Earned {d}', '{d} 得此一瓣'],
+    'lotus.todayOpen':    ['Today — in progress', '今天 · 正在开'],
+    'lotus.notYet':       ['Not yet earned', '尚未开'],
+    'lotus.one':          ['one lotus complete', '已成一朵'],
+    'lotus.many':         ['{n} lotuses complete', '已成 {n} 朵'],
+    'lotus.nth':          ['{o} lotus · {n} days · {a} – {b}', '第 {o} 朵 · {n} 天 · {a} – {b}'],
+    'lake.unsettled':     ['0 / {b} · the water is unsettled', '0 / {b} · 水面未静'],
+    'lake.state':         ['{a} / {b} · {s}', '{a} / {b} · {s}'],
+    'lake.settling':      ['settling', '渐静'],
+    'lake.still':         ['still water', '止水'],
+    'reminder.label':     ["Today's reminder", '今日一念'],
+
+    'sec.chanting':       ['Chanting', '持诵'],
+    'sec.dedication':     ['Dedication', '回向'],
+    'sec.copying':        ['Copying sutras', '抄经'],
+
+    'btn.add':            ['add', '添加'],
+    'btn.edit':           ['edit', '编辑'],
+    'btn.editGoals':      ['edit goals', '改功课'],
+    'btn.done':           ['done', '好了'],
+    'btn.close':          ['close', '关闭'],
+    'btn.change':         ['change', '修改'],
+    'btn.keep':           ['keep', '存下'],
+    'btn.clear':          ['clear', '清除'],
+    'btn.undo':           ['undo', '撤销'],
+    'btn.undoLast':       ['undo last', '撤销一次'],
+    'btn.newPage':        ['new page', '新的一页'],
+    'btn.plainPage':      ['plain page', '素纸'],
+    'btn.ruledPage':      ['ruled page', '横线纸'],
+    'btn.editPrompt':     ['edit prompt', '改提示'],
+    'btn.setGoal':        ['set a goal', '设定目标'],
+    'btn.startChanting':  ['start chanting', '开始持诵'],
+    'btn.startReciting':  ['start reciting', '开始念诵'],
+    'btn.startCopying':   ['start copying', '开始抄经'],
+    'btn.plusCopy':       ['+1 copy', '抄了一遍'],
+    'btn.hidePinyin':     ['hide pinyin', '隐藏拼音'],
+    'btn.showPinyin':     ['show pinyin', '显示拼音'],
+    'btn.remove':         ['remove', '删除'],
+    'btn.tapAgain':       ['tap again to confirm', '再点一次确认'],
+    'btn.clearAll':       ['clear all practice data', '清除全部记录'],
+
+    'unit.perDay':        ['× per day', '× 每天'],
+    'unit.daily':         ['{n} × daily', '每天 {n} 次'],
+    'unit.ofTarget':      ['of {n}', '共 {n}'],
+
+    'chant.subEmpty':     ['Set a daily goal — how many times, and what you chant, is yours to decide.',
+                           '定一门每日的功课——念什么、念几遍，由你自己定。'],
+    'chant.subCount':     ['{a} of {b} recitations today', '今天 {a} / {b} 遍'],
+    'chant.empty':        ['No chants yet. Tap “edit goals” to add one.', '还没有功课。点「改功课」添一门。'],
+    'chant.goalMet':      ['Goal met · {n} today', '已圆满 · 今天 {n} 遍'],
+    'chant.progress':     ['{a} of {b} today', '今天 {a} / {b}'],
+    'chant.daysKept':     ['{n} days kept', '守住 {n} 天'],
+    'chant.oneDayKept':   ['1 day kept', '守住 1 天'],
+    'chant.notKept':      ['not yet kept', '尚未开始'],
+    'chant.beadTip':      ['{d} — {a} of {b}', '{d} — {a} / {b}'],
+    'chant.countOne':     ['Count one recitation of {name}', '{name} 计一遍'],
+    'chant.nameLabel':    ['Chant name', '功课名称'],
+    'chant.timesLabel':   ['Times per day', '每天几遍'],
+    'chant.phName':       ['name of the chant', '功课的名字'],
+
+    'dedi.subEmpty':      ['Optional — your own words of dedication, and how often to say them.',
+                           '可不设——写下你自己的回向文，定每天念几遍。'],
+    'dedi.subCount':      ['{a} of {b} today · kept apart from the day’s goal', '今天 {a} / {b} · 不计入当日功课'],
+    'dedi.empty':         ['No dedication yet. Tap “edit” to add one.', '还没有回向。点「编辑」添一则。'],
+    'dedi.phName':        ['name of the dedication', '回向的名字'],
+    'dedi.nameLabel':     ['Name of the dedication', '回向的名字'],
+
+    'sutra.subEmpty':     ['Keep a plain count of every sutra you copy.', '只记数——抄过几遍，就是几遍。'],
+    'sutra.subCount':     ['{n} copies recorded in all', '共抄 {n} 遍'],
+    'sutra.subOne':       ['1 copy recorded in all', '共抄 1 遍'],
+    'sutra.empty':        ['No sutras yet. Tap “edit” to add one.', '还没有经本。点「编辑」添一部。'],
+    'sutra.copiedToday':  ['{n} copied today', '今天抄了 {n} 遍'],
+    'sutra.lastCopied':   ['last copied {d}', '上次 {d}'],
+    'sutra.never':        ['not yet copied', '还没抄过'],
+    'sutra.copiedCount':  ['{n} copied', '已抄 {n} 遍'],
+    'sutra.strip':        ['the last {n} days', '最近 {n} 天'],
+    'sutra.nameLabel':    ['Sutra name', '经本名称'],
+    'sutra.phName':       ['name of the sutra', '经本的名字'],
+
+    'goal.daysLeft':      ['{n} days left', '还有 {n} 天'],
+    'goal.oneDayLeft':    ['1 day left', '还有 1 天'],
+    'goal.complete':      ['the time is complete', '时间已满'],
+    'goal.ph':            ['e.g. to be less emotional', '例如：少动情绪'],
+    'goal.label':         ['Your goal', '你的目标'],
+    'goal.howLong':       ['How long', '多长时间'],
+    'goal.d7':            ['7 days', '7 天'],
+    'goal.d30':           ['1 month', '一个月'],
+    'goal.d49':           ['49 days', '49 天'],
+    'goal.d100':          ['100 days', '100 天'],
+
+    'journal.epigraph':   ['To struggle with your own mind is joy without end.', '人与心斗，其乐无穷'],
+    'journal.prompt':     ['How have you grown inwardly today?', '今天，你的心性有什么成长？'],
+    'journal.ph':         ['Write freely.', '随意写。'],
+    'journal.label':      ["Today's reflection", '今天的反思'],
+    'journal.today':      ['today · {d}', '今天 · {d}'],
+    'journal.page':       ['page {a} of {b}', '第 {a} 页 / 共 {b} 页'],
+    'journal.saved':      ['saved', '已保存'],
+    'journal.past':       ['Past reflections', '往日记录'],
+    'journal.earlier':    ['Earlier page', '前一页'],
+    'journal.later':      ['Later page', '后一页'],
+
+    'cal.prev':           ['Previous month', '上个月'],
+    'cal.next':           ['Next month', '下个月'],
+    'cal.hint':           ['a dot marks a day you wrote', '有记的那天，下面有一点金色'],
+
+    'reader.chanting':    ['chanting', '持诵'],
+    'reader.copying':     ['copying', '抄经'],
+    'reader.countOne':    ['count one recitation', '计一遍'],
+    'reader.markCopied':  ['mark one copied', '记一遍'],
+    'reader.goalMet':     ['goal met · {n} today', '已圆满 · 今天 {n} 遍'],
+    'reader.progress':    ['{a} of {b} today', '今天 {a} / {b}'],
+    'reader.copiedBoth':  ['{a} copied today · {b} copied in all', '今天 {a} 遍 · 共 {b} 遍'],
+    'reader.copiedAll':   ['{b} copied in all', '共 {b} 遍'],
+    'reader.noText':      ['No text saved for {name} yet. Tap “edit” in its section on the main page and paste the text you practise from — it will appear here.',
+                           '{name} 还没有存文本。回到主页，点那一栏的「编辑」，把你平时念的文字贴进去，这里就会显示。'],
+    'reader.smaller':     ['Smaller text', '字小一点'],
+    'reader.larger':      ['Larger text', '字大一点'],
+    'reader.textFor':     ['Text for {name}', '{name} 的文本'],
+    'reader.pasteHere':   ['paste the text here', '把文字贴在这里'],
+    'reader.builtIn':     ['Showing the built-in {title} text. Paste your own below to replace it.',
+                           '现在用的是内置的{title}。想换成自己的版本，贴在下面。'],
+    'reader.optionalChant': ['Text to read while you chant (optional).', '念诵时看的文字（可不填）。'],
+    'reader.optionalCopy':  ['Text to read while you copy (optional).', '抄写时看的文字（可不填）。'],
+
+    'buddha.consent':     ['<strong>Would you like a word back?</strong> If you turn this on, tapping “I have finished for today” sends that day’s writing — and your goal, if you have set one — to Claude, which reads it and replies. Nothing is sent while you write, and nothing is sent at all while this is off. The reply is kept with that day’s entry, and you can change your mind whenever you like.',
+                           '<strong>要不要一句回应？</strong>打开之后，只有当你点「今天写完了」，这一页的文字和你设定的目标才会发给 Claude，由它读过回你一句。写字的时候不会送出，关着的时候一个字也不会送出。回应会和这一页一起留下，随时可以改主意。'],
+    'buddha.yes':         ['Yes, let him reply', '好，请他回应'],
+    'buddha.no':          ['Not for me', '不用了'],
+    'buddha.finish':      ['I have finished for today', '今天写完了'],
+    'buddha.again':       ['ask again', '再请一次'],
+    'buddha.turnOff':     ['turn off the buddha’s reply', '关闭回应'],
+    'buddha.turnOn':      ['turn on the buddha’s reply', '打开回应'],
+    'buddha.noteOff':     ['Off — nothing you write leaves this page.', '已关闭——你写的字不会离开这个页面。'],
+    'buddha.noteSend':    ['This sends the day’s writing, and your goal if set, to Claude for a reply.',
+                           '点一下，会把这一页的文字和你的目标发给 Claude，换回一句话。'],
+    'buddha.noteAgain':   ['Asking again sends that day’s writing to Claude once more.', '再请一次，会把这一页重新送出。'],
+    'buddha.thinking':    ['Sitting with your words…', '正读你的字……'],
+    'buddha.notGranted':  ['The buddha stays quiet — this page wasn’t allowed to ask.', '这一次没能请到回应。'],
+    'buddha.rateLimited': ['Too much asked at once. Try again in a little while.', '问得太密了，过一会儿再试。'],
+    'buddha.failed':      ['No answer came just now ({code}). Try again in a moment.', '暂时没有回应（{code}），过一会儿再试。'],
+    'buddha.noteDemo':    ['Demo mode — this shows a bundled sample reply. Connect a model to get a real one.',
+                           '演示模式——这里显示的是内置的示例回复。接上模型才是真的。'],
+    'buddha.alt':         ['A small seated buddha', '一尊小佛'],
+
+    'sync.local':         ['saved in this browser', '记在这台设备上'],
+    'sync.account':       ['saved to your account — opens with your practice on any device', '已存到你的账号——换台设备也在'],
+    'footer.note':        ['Chanting keeps a streak; copying keeps only a count. No goal, no lapse — each copied sutra is simply recorded.',
+                           '持诵记日子，抄经只记数。抄经没有目标，也就谈不上中断——抄过几遍，就记几遍。'],
+    'lotus.alt':          ['A lotus with one petal opened for each day of chanting kept', '每守住一天，莲花便开一瓣'],
+    'btn.removeAria':     ['Remove {name}', '删除{name}'],
+    'journal.subtitle':   ['人与心斗，其乐无穷', '']
+  };
+
+  var ORDINALS_EN = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
+  var ORDINALS_ZH = ['一', '二', '三', '四', '五', '六', '七', '八'];
+
+  var REMINDERS_EN = [
+    'One breath, then another — that is the whole practice.',
+    'Let the beads count the mind, not the mind count the beads.',
+    'A single line chanted with attention outweighs a hundred chanted in haste.',
+    'Stillness is not empty; it is full of everything you stopped chasing.',
+    'The mala has no beginning bead — only the one you are on.',
+    'Copy one character at a time; the sutra will finish itself.',
+    'Each recitation is a small vow kept.',
+    'The mind that wanders is still the mind that returned.'
+  ];
+
+  var REMINDERS_ZH = [
+    '一呼一吸，修行尽在其中。',
+    '让珠子数心，别让心去数珠子。',
+    '用心念一句，胜过匆忙念一百句。',
+    '静不是空，是你不再追的那些都安稳了。',
+    '念珠没有头一颗，只有手里这一颗。',
+    '一次抄一个字，经自会抄完。',
+    '每念一遍，都是一个守住的小愿。',
+    '走神的那颗心，也正是收回来的那颗心。'
+  ];
+
+  var lang = pickLang();
+
+  function pickLang() {
+    var saved = null;
+    try { saved = localStorage.getItem('enso-lang'); } catch (e) {}
+    if (saved === 'en' || saved === 'zh') return saved;
+    var nav = (navigator.language || 'en').toLowerCase();
+    return nav.indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+
+  function t(key, vars) {
+    var row = STR[key];
+    var out = row ? (lang === 'zh' ? row[1] : row[0]) : key;
+    if (vars) {
+      for (var k in vars) out = out.split('{' + k + '}').join(vars[k]);
+    }
+    return out;
+  }
+
+  function locale() { return lang === 'zh' ? 'zh-CN' : 'en-US'; }
+
+  // Fills every element that declares which string it carries.
+  function applyStatic() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.body.classList.toggle('zh', lang === 'zh');
+
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    }
+    nodes = document.querySelectorAll('[data-i18n-html]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = t(nodes[i].getAttribute('data-i18n-html'));
+    }
+    nodes = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].placeholder = t(nodes[i].getAttribute('data-i18n-ph'));
+    }
+    nodes = document.querySelectorAll('[data-i18n-aria]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('aria-label', t(nodes[i].getAttribute('data-i18n-aria')));
+    }
+
+    document.getElementById('lang-toggle').textContent = lang === 'zh' ? 'EN' : '中文';
+  }
+
+  function setLang(next) {
+    lang = next;
+    try { localStorage.setItem('enso-lang', next); } catch (e) {}
+    if (state.prompt === STR['journal.prompt'][next === 'zh' ? 0 : 1]) {
+      state.prompt = t('journal.prompt');
+      save();
+    }
+    applyStatic();
+    renderAll();
+    if (!document.getElementById('journal').hidden) openJournal(journalDay, journalEntryId);
+    if (!document.getElementById('reader').hidden) renderReader();
+  }
+
+  var BEAD_C = 2 * Math.PI * 48;
+  var STRIP_DAYS = 14;
+  var TIERS = [16, 32, 64];
+  var CLOSED_RATIO = 0.36;
+  var builtSize = 0;
+
+  var REMINDERS = [
+    'One breath, then another — that is the whole practice.',
+    'Let the beads count the mind, not the mind count the beads.',
+    'A single line chanted with attention outweighs a hundred chanted in haste.',
+    'Stillness is not empty; it is full of everything you stopped chasing.',
+    'The mala has no beginning bead — only the one you are on.',
+    'Copy one character at a time; the sutra will finish itself.',
+    'Each recitation is a small vow kept.',
+    'The mind that wanders is still the mind that returned.'
+  ];
+
+  var LIBRARY = [{
+    aliases: ['大悲咒', 'dabeizhou', 'da bei zhou', 'great compassion mantra'],
+    title: '大悲咒 Great Compassion Mantra',
+    lines: [
+      ['南無喝囉怛那哆囉夜耶', 'ná mó hē lài dá nà duō lài yà yě'],
+      ['南無阿唎耶', 'ná mó ō lì yě'],
+      ['婆盧羯帝爍缽囉耶', 'pó lú jié dì shuò bō là yě'],
+      ['菩提薩埵婆耶', 'pú tí sà duǒ pó yē'],
+      ['摩訶薩埵婆耶', 'mó hē sà duǒ pó yē'],
+      ['摩訶迦盧尼迦耶', 'mó hē jiā lú ní jiā yē'],
+      ['唵', 'ān'],
+      ['薩皤囉罰曳', 'sà bó là fá yì'],
+      ['數怛那怛寫', 'shù dá nà dá xià'],
+      ['南無悉吉栗埵伊蒙阿唎耶', 'ná mó xī jí lì duǒ yī méng ō lì yē'],
+      ['婆盧吉帝室佛囉楞馱婆', 'pó lú jiē dì shì fó là lèng tuó pó'],
+      ['南無那囉謹墀', 'ná mó nà là jǐn chí'],
+      ['醯唎摩訶皤哆沙咩', 'xī lì mó hē bó duō shā miē'],
+      ['薩婆阿他豆輸朋', 'sà pó ō tā dòu shū péng'],
+      ['阿逝孕', 'ō shì yùn'],
+      ['薩婆薩哆', 'sà pó sà duō'],
+      ['那摩婆薩哆', 'nà mó pó sà duō'],
+      ['那摩婆伽', 'nà mó pó qiē'],
+      ['摩罰特豆', 'mó fá tè dòu'],
+      ['怛姪他', 'dàn zhí tā'],
+      ['唵', 'ān'],
+      ['阿婆盧醯', 'ā pó lú xī'],
+      ['盧迦帝', 'lú jiā dì'],
+      ['迦羅帝', 'jiā luó dì'],
+      ['夷醯唎', 'yí xī lì'],
+      ['摩訶菩提薩埵', 'mó hē pú tí sà duǒ'],
+      ['薩婆薩婆', 'sà pó sà pó'],
+      ['摩囉摩囉', 'mó lài mó lài'],
+      ['摩醯摩醯唎馱孕', 'mó xī mó xī lì tuó yùn'],
+      ['俱盧俱盧羯蒙', 'jù lú jù lú jié méng'],
+      ['度盧度盧罰闍耶帝', 'dù lú dù lú fá shè yē dì'],
+      ['摩訶罰闍耶帝', 'mó hē fá shè yē dì'],
+      ['陀囉陀囉', 'tuó lài tuó lài'],
+      ['地唎尼', 'dì lì ní'],
+      ['室佛囉耶', 'shì fó lài yē'],
+      ['遮囉遮囉', 'zhē lài zhē lài'],
+      ['摩麼罰摩囉', 'mó mó fá mó lài'],
+      ['穆帝隸', 'mù dì lì'],
+      ['伊醯伊醯', 'yī xī yī xī'],
+      ['室那室那', 'shì nà shì nà'],
+      ['阿囉嘇佛囉舍利', 'ō lài sēng fó lài shě lì'],
+      ['罰沙罰嘇', 'fá shā fá sēng'],
+      ['佛囉舍耶', 'fó lài shě yē'],
+      ['呼嚧呼嚧摩囉', 'hū lú hū lú mó lài'],
+      ['呼嚧呼嚧醯利', 'hū lú hū lú xī lì'],
+      ['娑囉娑囉', 'suō lài suō lài'],
+      ['悉唎悉唎', 'xī lì xī lì'],
+      ['蘇嚧蘇嚧', 'sū lú sū lú'],
+      ['菩提夜菩提夜', 'pú tí yè pú tí yè'],
+      ['菩馱夜菩馱夜', 'pú tuó yè pú tuó yè'],
+      ['彌帝唎夜', 'mí dì lì yè'],
+      ['那囉謹墀', 'nà lài jǐn chí'],
+      ['地利瑟尼那', 'dì lì sè ní nà'],
+      ['婆夜摩那', 'pó yè mó nà'],
+      ['娑婆訶', 'sà pó hē'],
+      ['悉陀夜', 'xī tuó yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['摩訶悉陀夜', 'mó hē xī tuó yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['悉陁喻藝', 'xī tuó yù yì'],
+      ['室皤囉耶', 'shì bó là yē'],
+      ['娑婆訶', 'sà pó hē'],
+      ['那囉謹墀', 'nà lài jǐn chí'],
+      ['娑婆訶', 'sà pó hē'],
+      ['摩囉那囉', 'mó lài nà lài'],
+      ['娑婆訶', 'sà pó hē'],
+      ['悉囉僧阿穆佉耶', 'xī lài sēng ā mù qiē yē'],
+      ['娑婆訶', 'sà pó hē'],
+      ['娑婆摩訶阿悉陁夜', 'sà pó mó hē ā xī tuó yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['者吉囉阿悉陁夜', 'zhě jí lài ā xī tuó yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['波陀摩羯悉陁夜', 'bō tuó mó jié xī tuó yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['那囉謹墀皤伽囉耶', 'nà lài jǐn chí bó qiē lài yē'],
+      ['娑婆訶', 'sà pó hē'],
+      ['摩婆利勝羯囉夜', 'mó pó lì shèng jié là yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['南無喝囉怛那哆囉夜耶', 'ná mó hē lài dá nà duō lài yà yē'],
+      ['南無阿利耶', 'ná mó ō lī yē'],
+      ['婆嚧吉帝', 'pó luó jié dì'],
+      ['爍皤囉夜', 'shuò bó lài yè'],
+      ['娑婆訶', 'sà pó hē'],
+      ['唵 悉殿都 漫多囉 跋陁耶 娑婆訶', 'ān xī diàn dū màn duō lài bá tuó yē sà pó hē']
+    ]
+  }, {
+    aliases: ['心经', '心經', 'heart sutra', '般若波罗蜜多心经', '般若波羅蜜多心經'],
+    title: '《般若波罗蜜多心经》',
+    body: '观自在菩萨，行深般若波罗蜜多时，照见五蕴皆空，度一切苦厄。舍利子，色不异空，空不异色。色即是空，空即是色。受、想、行、识，亦复如是。舍利子，是诸法空相，不生不灭，不垢不净，不增不减。是故空中无色，无受、想、行、识；无眼、耳、鼻、舌、身、意；无色、声、香、味、触、法；无眼界，乃至无意识界；无无明，亦无无明尽，乃至无老死，亦无老死尽；无苦、集、灭、道；无智亦无得。以无所得故，菩提萨埵，依般若波罗蜜多故，心无挂碍。无挂碍故，无有恐怖，远离颠倒梦想，究竟涅槃。三世诸佛，依般若波罗蜜多故，得阿耨多罗三藐三菩提。故知般若波罗蜜多，是大神咒，是大明咒，是无上咒，是无等等咒，能除一切苦，真实不虚。故说般若波罗蜜多咒，即说咒曰：揭谛揭谛，波罗揭谛，波罗僧揭谛，菩提萨婆诃。'
+  }];
+
+  function libraryEntry(name) {
+    var n = (name || '').toLowerCase();
+    for (var i = 0; i < LIBRARY.length; i++) {
+      for (var j = 0; j < LIBRARY[i].aliases.length; j++) {
+        if (n.indexOf(LIBRARY[i].aliases[j].toLowerCase()) !== -1) return LIBRARY[i];
+      }
+    }
+    return null;
+  }
+
+  function textFor(item) {
+    if (item.text && item.text.trim()) return { title: null, body: item.text.trim() };
+    return libraryEntry(item.name);
+  }
+
+  function toParagraphs(text) {
+    if (text.indexOf('\n') !== -1) {
+      return text.split(/\n+/).map(function (t) { return t.trim(); }).filter(Boolean);
+    }
+    return [text.trim()];
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function isoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(d, n) { var r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function dayOfYear(d) { var s = new Date(d.getFullYear(), 0, 0); return Math.floor((d - s) / 86400000); }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  var today, todayIso, last7;
+
+  // The page may sit open across midnight, so the date is never captured once.
+  function refreshToday() {
+    var now = new Date();
+    var iso = isoDate(now);
+    if (iso === todayIso) return false;
+    today = now;
+    todayIso = iso;
+    last7 = [];
+    for (var i = 6; i >= 0; i--) last7.push(addDays(today, -i));
+    return true;
+  }
+
+  refreshToday();
+
+  function seedState() {
+    return {
+      chants: [
+        { id: uid('c'), name: '大悲咒 Dabeizhou', target: 3 },
+        { id: uid('c'), name: '心经 Heart Sutra', target: 1 }
+      ],
+      chantLog: {},
+      completedDays: {},
+      sutras: [{ id: uid('s'), name: '心经 Heart Sutra' }],
+      sutraLog: {},
+      journal: {},
+      goal: null,
+      goalsPast: [],
+      prompt: defaultPrompt(),
+      paperOn: true,
+      buddhaOn: false,
+      buddhaAsked: false,
+      readerSize: 21,
+      showPinyin: true,
+      seedVersion: 2
+    };
+  }
+
+  function loadState() {
+    var s;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      s = raw ? JSON.parse(raw) : seedState();
+    } catch (e) {
+      s = seedState();
+    }
+    if (!s.readerSize) s.readerSize = 21;
+    if (typeof s.showPinyin !== 'boolean') s.showPinyin = true;
+
+    if (!s.seedVersion) {
+      var hasHeart = s.chants.some(function (c) {
+        return /心经|心經|heart/i.test(c.name);
+      });
+      if (!hasHeart) s.chants.push({ id: uid('c'), name: '心经 Heart Sutra', target: 1 });
+      s.seedVersion = 1;
+    }
+
+    if (!s.completedDays) s.completedDays = {};
+    if (!s.journal) s.journal = {};
+    if (!s.goal) s.goal = null;
+    if (!s.goalsPast) s.goalsPast = [];
+    if (!s.prompt) s.prompt = defaultPrompt();
+    if (typeof s.paperOn !== 'boolean') s.paperOn = true;
+    if (typeof s.buddhaOn !== 'boolean') s.buddhaOn = false;
+    if (typeof s.buddhaAsked !== 'boolean') s.buddhaAsked = false;
+
+    if (s.seedVersion < 3) {
+      Object.keys(s.journal).forEach(function (d) {
+        if (typeof s.journal[d] === 'string') {
+          s.journal[d] = [{
+            id: uid('e'),
+            text: s.journal[d],
+            comment: (s.comments || {})[d] || ''
+          }];
+        }
+      });
+      delete s.comments;
+    }
+
+    if (s.seedVersion < 2) {
+      var seen = {};
+      s.chants.forEach(function (c) {
+        var log = s.chantLog[c.id] || {};
+        for (var d in log) seen[d] = true;
+      });
+      Object.keys(seen).forEach(function (d) {
+        var all = s.chants.every(function (c) {
+          return ((s.chantLog[c.id] || {})[d] || 0) >= c.target;
+        });
+        if (all) s.completedDays[d] = true;
+      });
+      s.seedVersion = 2;
+    }
+
+    s.seedVersion = 3;
+
+    return s;
+  }
+
+  var state = loadState();
+  var editingChants = false;
+  var editingDedis = false;
+  var editingSutras = false;
+  var wasComplete = null;
+
+  function save() {
+    state.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    queueRemoteWrite();
+  }
+
+  // 回向 sits alongside the chants but stands outside the day's goal.
+  function practiceChants() {
+    return state.chants.filter(function (c) { return c.kind !== 'dedication'; });
+  }
+
+  function dedications() {
+    return state.chants.filter(function (c) { return c.kind === 'dedication'; });
+  }
+
+  function chantCount(id, iso) { var l = state.chantLog[id]; return (l && l[iso]) || 0; }
+  function setChantCount(id, iso, n) {
+    if (!state.chantLog[id]) state.chantLog[id] = {};
+    if (n <= 0) delete state.chantLog[id][iso]; else state.chantLog[id][iso] = n;
+  }
+  function sutraCount(id, iso) { var l = state.sutraLog[id]; return (l && l[iso]) || 0; }
+  function sutraTotal(id) {
+    var l = state.sutraLog[id] || {}, sum = 0;
+    for (var k in l) sum += l[k];
+    return sum;
+  }
+  function sutraLastDate(id) {
+    var l = state.sutraLog[id] || {}, best = null;
+    for (var k in l) { if (!best || k > best) best = k; }
+    return best;
+  }
+
+  // Derived from the log, so a day of practice can never be lost. The whole
+  // set is the goal: a petal opens only when every chant has met its count.
+  function earnedDays() {
+    var days = {};
+    for (var marked in state.completedDays) days[marked] = true;
+
+    var practice = practiceChants();
+    if (practice.length) {
+      var seen = {};
+      practice.forEach(function (c) {
+        var log = state.chantLog[c.id] || {};
+        for (var d in log) seen[d] = true;
+      });
+      Object.keys(seen).forEach(function (d) {
+        var whole = practice.every(function (c) { return chantCount(c.id, d) >= c.target; });
+        if (whole) days[d] = true;
+      });
+    }
+
+    return Object.keys(days).sort();
+  }
+
+  function todayFraction() {
+    var p = todayProgress();
+    return p.target > 0 ? p.done / p.target : 0;
+  }
+
+  function daysKept(c) {
+    var log = state.chantLog[c.id] || {}, n = 0;
+    for (var d in log) if (log[d] >= c.target) n++;
+    return n;
+  }
+
+
+  function todayProgress() {
+    var done = 0, target = 0;
+    practiceChants().forEach(function (c) {
+      target += c.target;
+      done += Math.min(chantCount(c.id, todayIso), c.target);
+    });
+    return { done: done, target: target, remaining: Math.max(0, target - done) };
+  }
+
+  function fmtDate(iso) {
+    var p = iso.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
+  }
+
+  /* ---------- the lotus ---------- */
+
+  var PETAL_PATH = 'M 100 100 C 78 74, 74 42, 100 14 C 126 42, 122 74, 100 100 Z';
+  var petals = [];
+  var firstBloom = true;
+
+  // Each lotus is larger than the last: sixteen petals, then thirty-two.
+  function ringsFor(size) {
+    if (size >= 64) {
+      return [
+        { count: 20, scale: 1, offset: 0 },
+        { count: 18, scale: 0.84, offset: 10 },
+        { count: 14, scale: 0.66, offset: 12.9 },
+        { count: 12, scale: 0.46, offset: 15 }
+      ];
+    }
+    if (size >= 32) {
+      return [
+        { count: 12, scale: 1, offset: 0 },
+        { count: 12, scale: 0.78, offset: 15 },
+        { count: 8, scale: 0.5, offset: 22.5 }
+      ];
+    }
+    return [
+      { count: 8, scale: 1, offset: 0 },
+      { count: 8, scale: 0.62, offset: 22.5 }
+    ];
+  }
+
+  function buildLotus(size) {
+    var field = document.getElementById('petal-field');
+    field.innerHTML = '';
+    petals = [];
+    builtSize = size;
+    var lotusEl = document.getElementById('lotus');
+    lotusEl.classList.toggle('tier-2', size === 32);
+    lotusEl.classList.toggle('tier-3', size >= 64);
+
+    var i = 0;
+    ringsFor(size).forEach(function (ring, r) {
+      for (var n = 0; n < ring.count; n++) {
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', PETAL_PATH);
+        path.setAttribute('class', 'petal r' + r);
+        path.style.setProperty('--d', (i * 0.04).toFixed(2) + 's');
+
+        var tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        path.appendChild(tip);
+
+        var petal = {
+          el: path,
+          tip: tip,
+          angle: (360 / ring.count) * n + ring.offset,
+          openScale: ring.scale
+        };
+        petals.push(petal);
+        setPetal(petal, 0);
+        field.appendChild(path);
+        i++;
+      }
+    });
+  }
+
+  // How the earned days divide into lotuses, each bloom bigger than the one before.
+  function bloomPlan(total) {
+    var done = [];
+    var left = total;
+    var i = 0;
+    while (left > TIERS[Math.min(i, TIERS.length - 1)]) {
+      var full = TIERS[Math.min(i, TIERS.length - 1)];
+      done.push(full);
+      left -= full;
+      i++;
+    }
+    return { size: TIERS[Math.min(i, TIERS.length - 1)], open: left, done: done };
+  }
+
+  function setPetal(petal, amount) {
+    var closed = petal.openScale * CLOSED_RATIO;
+    var scale = closed + (petal.openScale - closed) * amount;
+    petal.el.style.transform = 'rotate(' + petal.angle + 'deg) scale(' + scale.toFixed(3) + ')';
+    petal.el.style.opacity = (0.2 + 0.8 * amount).toFixed(3);
+  }
+
+  function updateLotus(days, fraction, earnedToday) {
+    var plan = bloomPlan(days.length);
+    var openCount = plan.open;
+    var base = plan.done.reduce(function (a, b) { return a + b; }, 0);
+
+    if (builtSize !== plan.size) buildLotus(plan.size);
+
+    document.getElementById('lotus-glow').style.opacity =
+      plan.size >= 32
+        ? ((plan.size >= 64 ? 0.35 : 0.25) + 0.75 * (openCount / plan.size)).toFixed(3)
+        : 0;
+
+    function apply() {
+      for (var i = 0; i < petals.length; i++) {
+        var amount;
+        if (i < openCount) amount = 1;
+        else if (i === openCount && !earnedToday) amount = Math.min(0.8, fraction * 0.8);
+        else amount = 0;
+        setPetal(petals[i], amount);
+
+        if (i < openCount) petals[i].tip.textContent = t('lotus.earned', { d: fmtLong(days[base + i]) });
+        else if (i === openCount && !earnedToday) petals[i].tip.textContent = t('lotus.todayOpen');
+        else petals[i].tip.textContent = t('lotus.notYet');
+      }
+    }
+
+    var lotus = document.getElementById('lotus');
+    if (firstBloom) {
+      firstBloom = false;
+      lotus.classList.add('blooming');
+      requestAnimationFrame(function () { requestAnimationFrame(apply); });
+      setTimeout(function () { lotus.classList.remove('blooming'); }, 1900);
+    } else {
+      apply();
+    }
+
+    if (wasComplete === false && earnedToday) {
+      lotus.classList.remove('celebrate');
+      void lotus.getBoundingClientRect();
+      lotus.classList.add('celebrate');
+    }
+    wasComplete = earnedToday;
+
+    renderCollection(days, plan.done);
+  }
+
+  function miniLotus(size) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 200 200');
+    svg.setAttribute('class', 'mini-lotus');
+
+    ringsFor(size).forEach(function (ring, r) {
+      for (var n = 0; n < ring.count; n++) {
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', PETAL_PATH);
+        path.setAttribute('class', 'petal r' + r);
+        path.style.transform =
+          'rotate(' + ((360 / ring.count) * n + ring.offset) + 'deg) scale(' + ring.scale + ')';
+        svg.appendChild(path);
+      }
+    });
+
+    var pod = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    pod.setAttribute('class', 'mini-pod');
+    pod.setAttribute('cx', '100');
+    pod.setAttribute('cy', '100');
+    pod.setAttribute('r', '15');
+    svg.appendChild(pod);
+
+    return svg;
+  }
+
+  // Finished lotuses stay on a shelf of their own, each with the days it took.
+  function renderCollection(days, done) {
+    var shelf = document.getElementById('collection');
+    shelf.innerHTML = '';
+    if (!done.length) return;
+
+    var start = 0;
+    done.forEach(function (size, i) {
+      var flower = miniLotus(size);
+      var tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      var ord = (lang === 'zh' ? ORDINALS_ZH : ORDINALS_EN)[i] || (i + 1);
+      tip.textContent = t('lotus.nth', {
+        o: ord, n: size,
+        a: fmtDate(days[start]), b: fmtDate(days[start + size - 1])
+      });
+      flower.appendChild(tip);
+      shelf.appendChild(flower);
+      start += size;
+    });
+
+    var label = document.createElement('span');
+    label.className = 'collection-label';
+    label.textContent = done.length === 1 ? t('lotus.one') : t('lotus.many', { n: done.length });
+    shelf.appendChild(label);
+  }
+
+  /* ---------- the lake ---------- */
+
+  var lakeCanvas = document.getElementById('lake');
+  var lakeCtx = lakeCanvas.getContext('2d');
+  var calmTarget = 0;
+  var calmNow = 0;
+  var lakeInk = { water: '#6f8161', moon: '#ab8a48' };
+  var lakeTick = 0;
+  var lakeStart = 0;
+  var lakeStage = 0;
+  var glyph = null;
+  var glyphKey = '';
+  var stillMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function journalCount() { return Object.keys(state.journal || {}).length; }
+
+  function daysSinceEntry() {
+    var dates = Object.keys(state.journal || {}).sort();
+    if (!dates.length) return 999;
+    var p = dates[dates.length - 1].split('-');
+    var last = new Date(+p[0], +p[1] - 1, +p[2]);
+    var midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return Math.round((midnight - last) / 86400000);
+  }
+
+  // Calm earned by reflecting is kept; only a thin ripple returns after quiet days.
+  // Each stilled water gives way to a larger one, on the same ladder as the lotus.
+  function computeCalm() {
+    var plan = bloomPlan(journalCount());
+    var base = plan.open / plan.size;
+    var away = daysSinceEntry();
+    var ripple = away > 2 ? Math.min(0.25, (away - 2) * 0.05) : 0;
+    return Math.max(0, Math.min(1, base - ripple));
+  }
+
+  function readLakeInk() {
+    var cs = getComputedStyle(document.documentElement);
+    lakeInk = {
+      water: (cs.getPropertyValue('--accent') || '').trim() || '#6f8161',
+      moon: (cs.getPropertyValue('--gold') || '').trim() || '#ab8a48'
+    };
+  }
+
+  function sizeLake() {
+    var dpr = window.devicePixelRatio || 1;
+    lakeCanvas.width = Math.max(1, Math.round(lakeCanvas.clientWidth * dpr));
+    lakeCanvas.height = Math.max(1, Math.round(lakeCanvas.clientHeight * dpr));
+    lakeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // A wider water carries more swells, and longer ones.
+  function waveLayers(h, rough, stage) {
+    var n = 2 + stage;
+    var lenScale = 1 + (stage - 1) * 0.4;
+    var ampScale = 1 + (stage - 1) * 0.4;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var k = n === 1 ? 0 : i / (n - 1);
+      out.push({
+        y: h * (0.33 + 0.35 * k),
+        amp: (1.4 + (8.5 - 4 * k) * rough) * ampScale,
+        len: (155 - 80 * k) * lenScale,
+        spd: (i % 2 ? -1 : 1) * (0.30 + 0.25 * k + 0.5 * rough),
+        a: 0.14 + 0.04 * i
+      });
+    }
+    return out;
+  }
+
+  // The lotus that is mirrored in the water, drawn once per size and tint.
+  function lotusGlyph(size) {
+    var key = size + '|' + lakeInk.moon;
+    if (glyph && glyphKey === key) return glyph;
+
+    var c = document.createElement('canvas');
+    var side = Math.ceil(size * 2.2);
+    c.width = side;
+    c.height = side;
+
+    var g = c.getContext('2d');
+    g.translate(side / 2, side / 2);
+    g.fillStyle = lakeInk.moon;
+
+    [[10, 1], [8, 0.6]].forEach(function (ring) {
+      for (var i = 0; i < ring[0]; i++) {
+        g.save();
+        g.rotate((Math.PI * 2 / ring[0]) * i);
+        g.scale(ring[1], ring[1]);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.bezierCurveTo(-0.22 * size, -0.26 * size, -0.26 * size, -0.58 * size, 0, -0.86 * size);
+        g.bezierCurveTo(0.26 * size, -0.58 * size, 0.22 * size, -0.26 * size, 0, 0);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+    });
+
+    g.beginPath();
+    g.arc(0, 0, size * 0.14, 0, Math.PI * 2);
+    g.fill();
+
+    glyph = c;
+    glyphKey = key;
+    return glyph;
+  }
+
+  function drawLake(t) {
+    var w = lakeCanvas.clientWidth;
+    var h = lakeCanvas.clientHeight;
+    if (!w || !h) return;
+
+    lakeCtx.clearRect(0, 0, w, h);
+    var rough = 1 - calmNow;
+    var stage = Math.max(1, lakeStage);
+
+    lakeCtx.fillStyle = lakeInk.water;
+    waveLayers(h, rough, stage).forEach(function (L, idx) {
+      lakeCtx.beginPath();
+      lakeCtx.moveTo(0, h);
+      for (var x = 0; x <= w; x += 4) {
+        var y = L.y
+          + Math.sin(x / L.len + t * L.spd + idx) * L.amp
+          + Math.sin(x / (L.len * 0.42) + t * L.spd * 1.7) * L.amp * 0.35;
+        lakeCtx.lineTo(x, y);
+      }
+      lakeCtx.lineTo(w, h);
+      lakeCtx.closePath();
+      lakeCtx.globalAlpha = L.a;
+      lakeCtx.fill();
+    });
+
+    // the lotus mirrored on the surface: torn apart when rough, whole when still
+    var art = lotusGlyph(20 + stage * 7);
+    var gw = art.width;
+    var gh = art.height;
+    var dx = (w - gw) / 2;
+    var dy = Math.max(2, Math.min(h * 0.30, h - gh - 2));
+    var slice = 2;
+
+    for (var y = 0; y < gh; y += slice) {
+      var depth = y / gh;
+      var off = (Math.sin(t * 0.9 + y * 0.085) * 8 + Math.cos(t * 0.55 + y * 0.05) * 5) * rough;
+      lakeCtx.globalAlpha = (0.62 - 0.26 * depth) * (0.3 + 0.7 * calmNow);
+      lakeCtx.drawImage(art, 0, y, gw, slice, dx + off, dy + y, gw, slice);
+    }
+
+    lakeCtx.globalAlpha = 1;
+  }
+
+  function lakeFrame(ms) {
+    if (!lakeStart) lakeStart = ms;
+    if (lakeTick++ % 60 === 0) readLakeInk();
+    calmNow += (calmTarget - calmNow) * 0.02;
+    drawLake((ms - lakeStart) / 1000);
+    requestAnimationFrame(lakeFrame);
+  }
+
+  function renderLake() {
+    calmTarget = computeCalm();
+
+    var n = journalCount();
+    var plan = bloomPlan(n);
+    var stage = plan.done.length + 1;
+
+    if (stage !== lakeStage) {
+      lakeStage = stage;
+      lakeCanvas.className = 'lake stage-' + Math.min(stage, 3);
+      sizeLake();
+    }
+
+    document.getElementById('lake-label').textContent = n === 0
+      ? t('lake.unsettled', { b: plan.size })
+      : t('lake.state', {
+          a: plan.open, b: plan.size,
+          s: plan.open === plan.size ? t('lake.still') : t('lake.settling')
+        });
+
+    if (stillMotion) { calmNow = calmTarget; readLakeInk(); drawLake(0); }
+  }
+
+  /* ---------- header ---------- */
+
+  function renderHeader() {
+    document.getElementById('today-label').textContent =
+      today.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });
+
+    var earned = earnedDays();
+    var earnedToday = earned.indexOf(todayIso) !== -1;
+
+    document.getElementById('streak-num').textContent = earned.length;
+    updateLotus(earned, todayFraction(), earnedToday);
+
+    var plan = bloomPlan(earned.length);
+    document.getElementById('bloom-progress').textContent =
+      plan.open === plan.size
+        ? t('lotus.fullBloom', { b: plan.size })
+        : t('lotus.petals', { a: plan.open, b: plan.size });
+
+    var rem = lang === 'zh' ? REMINDERS_ZH : REMINDERS_EN;
+    document.getElementById('reminder-text').textContent = rem[dayOfYear(today) % rem.length];
+  }
+
+  /* ---------- chanting ---------- */
+
+  function renderChants() {
+    var list = document.getElementById('chant-list');
+    var sub = document.getElementById('chant-sub');
+    var addForm = document.getElementById('chant-add');
+    var editBtn = document.getElementById('chant-edit');
+    list.innerHTML = '';
+    addForm.hidden = !editingChants;
+    editBtn.textContent = editingChants ? t('btn.done') : t('btn.editGoals');
+
+    var chants = practiceChants();
+    var p = todayProgress();
+    sub.textContent = chants.length === 0
+      ? t('chant.subEmpty')
+      : t('chant.subCount', { a: p.done, b: p.target });
+
+    if (chants.length === 0 && !editingChants) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = t('chant.empty');
+      list.appendChild(empty);
+      return;
+    }
+
+    if (editingChants) {
+      chants.forEach(function (c) { list.appendChild(chantEditRow(c)); });
+      return;
+    }
+
+    chants.forEach(function (c) { list.appendChild(chantCard(c)); });
+  }
+
+  /* ---------- 每日回向 ---------- */
+
+  function renderDedications() {
+    var list = document.getElementById('dedi-list');
+    var sub = document.getElementById('dedi-sub');
+    var addForm = document.getElementById('dedi-add');
+    var editBtn = document.getElementById('dedi-edit');
+    var dedis = dedications();
+
+    list.innerHTML = '';
+    addForm.hidden = !editingDedis;
+    editBtn.textContent = editingDedis ? t('btn.done') : t('btn.edit');
+
+    var done = 0, target = 0;
+    dedis.forEach(function (c) {
+      target += c.target;
+      done += Math.min(chantCount(c.id, todayIso), c.target);
+    });
+
+    sub.textContent = dedis.length === 0
+      ? t('dedi.subEmpty')
+      : t('dedi.subCount', { a: done, b: target });
+
+    if (dedis.length === 0 && !editingDedis) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = t('dedi.empty');
+      list.appendChild(empty);
+      return;
+    }
+
+    if (editingDedis) {
+      dedis.forEach(function (c) { list.appendChild(chantEditRow(c)); });
+      return;
+    }
+
+    dedis.forEach(function (c) { list.appendChild(chantCard(c)); });
+  }
+
+  document.getElementById('dedi-edit').addEventListener('click', function () {
+    editingDedis = !editingDedis;
+    renderDedications();
+  });
+
+  document.getElementById('dedi-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nameEl = document.getElementById('dedi-add-name');
+    var targetEl = document.getElementById('dedi-add-target');
+    var name = nameEl.value.trim();
+    var target = parseInt(targetEl.value, 10);
+    if (!name || !(target > 0)) return;
+    state.chants.push({ id: uid('c'), name: name, target: target, kind: 'dedication' });
+    nameEl.value = '';
+    targetEl.value = '1';
+    save();
+    renderAll();
+    nameEl.focus();
+  });
+
+  function chantEditRow(c) {
+    var row = document.createElement('div');
+    row.className = 'edit-row';
+
+    var name = document.createElement('input');
+    name.type = 'text';
+    name.value = c.name;
+    name.maxLength = 40;
+    name.setAttribute('aria-label', t('chant.nameLabel'));
+    name.addEventListener('input', function () { c.name = name.value; save(); });
+    row.appendChild(name);
+
+    var target = document.createElement('input');
+    target.type = 'number';
+    target.min = '1';
+    target.max = '1080';
+    target.value = c.target;
+    target.setAttribute('aria-label', t('chant.timesLabel'));
+    target.addEventListener('input', function () {
+      var v = parseInt(target.value, 10);
+      if (v > 0) { c.target = v; save(); }
+    });
+    row.appendChild(target);
+
+    var unit = document.createElement('span');
+    unit.className = 'unit';
+    unit.textContent = t('unit.perDay');
+    row.appendChild(unit);
+
+    row.appendChild(removeButton(t('btn.removeAria', { name: c.name }), function () {
+      state.chants = state.chants.filter(function (x) { return x.id !== c.id; });
+      delete state.chantLog[c.id];
+      save();
+      renderAll();
+    }));
+
+    row.appendChild(textEditor(c, 'chant'));
+
+    return row;
+  }
+
+  function chantCard(c) {
+    var card = document.createElement('article');
+    card.className = 'chant';
+
+    var head = document.createElement('div');
+    head.className = 'chant-head';
+
+    var h3 = document.createElement('h3');
+    h3.className = 'serif';
+    h3.textContent = c.name;
+    head.appendChild(h3);
+
+    var pill = document.createElement('span');
+    pill.className = 'goal-pill';
+    pill.textContent = t('unit.daily', { n: c.target });
+    head.appendChild(pill);
+    card.appendChild(head);
+
+    var week = document.createElement('div');
+    week.className = 'week';
+    last7.forEach(function (d) {
+      var iso = isoDate(d);
+      var n = chantCount(c.id, iso);
+      var bead = document.createElement('div');
+      var cls = 'bead';
+      if (n >= c.target) cls += ' done';
+      else if (n > 0) cls += ' partial';
+      if (iso === todayIso) cls += ' is-today';
+      bead.className = cls;
+      bead.title = t('chant.beadTip', {
+        d: d.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' }),
+        a: n, b: c.target
+      });
+      week.appendChild(bead);
+    });
+    card.appendChild(week);
+
+    var count = chantCount(c.id, todayIso);
+    var met = count >= c.target;
+
+    var row = document.createElement('div');
+    row.className = 'mala-row';
+
+    var tap = document.createElement('div');
+    tap.className = 'bead-tap' + (met ? ' met' : '');
+    tap.innerHTML =
+      '<svg viewBox="0 0 108 108">' +
+      '<circle class="track" cx="54" cy="54" r="48"></circle>' +
+      '<circle class="fill" cx="54" cy="54" r="48"></circle>' +
+      '</svg>';
+    var fill = tap.querySelector('.fill');
+    fill.style.strokeDasharray = BEAD_C;
+    fill.style.strokeDashoffset = BEAD_C * (1 - Math.min(1, count / c.target));
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bead-btn';
+    btn.setAttribute('aria-label', t('chant.countOne', { name: c.name }));
+    btn.innerHTML = '<span class="count">' + count + '</span><span class="of-target">' + t('unit.ofTarget', { n: c.target }) + '</span>';
+    btn.addEventListener('click', function () {
+      refreshToday();
+      var next = chantCount(c.id, todayIso) + 1;
+      var justMet = next === c.target;
+      setChantCount(c.id, todayIso, next);
+      save();
+      renderAll();
+      if (justMet) {
+        var fresh = document.querySelector('[data-chant="' + c.id + '"] .bead-btn');
+        if (fresh) { fresh.classList.add('pulse'); }
+      }
+    });
+    tap.appendChild(btn);
+    row.appendChild(tap);
+
+    var actions = document.createElement('div');
+    actions.className = 'mala-actions';
+
+    var prog = document.createElement('p');
+    prog.className = 'progress-text';
+    prog.textContent = met
+      ? t('chant.goalMet', { n: count })
+      : t('chant.progress', { a: count, b: c.target });
+    actions.appendChild(prog);
+
+    var siblings = c.kind === 'dedication' ? dedications() : practiceChants();
+    if (siblings.length > 1) {
+      var kept = daysKept(c);
+      var st = document.createElement('p');
+      st.className = 'streak-text' + (kept > 0 ? ' is-active' : '');
+      st.textContent = kept > 0 ? (kept === 1 ? t('chant.oneDayKept') : t('chant.daysKept', { n: kept })) : t('chant.notKept');
+      actions.appendChild(st);
+    }
+
+    actions.appendChild(startButton(
+      c.kind === 'dedication' ? t('btn.startReciting') : t('btn.startChanting'), 'chant', c.id, false));
+
+    var undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'text-btn quiet';
+    undo.textContent = t('btn.undoLast');
+    undo.addEventListener('click', function () {
+      var n = chantCount(c.id, todayIso);
+      if (n > 0) { setChantCount(c.id, todayIso, n - 1); save(); renderAll(); }
+    });
+    actions.appendChild(undo);
+
+    row.appendChild(actions);
+    card.appendChild(row);
+    card.setAttribute('data-chant', c.id);
+    return card;
+  }
+
+  /* ---------- sutra copying ---------- */
+
+  function renderSutras() {
+    var list = document.getElementById('sutra-list');
+    var sub = document.getElementById('sutra-sub');
+    var addForm = document.getElementById('sutra-add');
+    var editBtn = document.getElementById('sutra-edit');
+    list.innerHTML = '';
+    addForm.hidden = !editingSutras;
+    editBtn.textContent = editingSutras ? t('btn.done') : t('btn.edit');
+
+    var total = 0;
+    state.sutras.forEach(function (s) { total += sutraTotal(s.id); });
+    sub.textContent = state.sutras.length === 0
+      ? t('sutra.subEmpty')
+      : (total === 1 ? t('sutra.subOne') : t('sutra.subCount', { n: total }));
+
+    if (state.sutras.length === 0 && !editingSutras) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = t('sutra.empty');
+      list.appendChild(empty);
+      return;
+    }
+
+    if (editingSutras) {
+      state.sutras.forEach(function (s) { list.appendChild(sutraEditRow(s)); });
+      return;
+    }
+
+    state.sutras.forEach(function (s) { list.appendChild(sutraRow(s)); });
+  }
+
+  function sutraEditRow(s) {
+    var row = document.createElement('div');
+    row.className = 'edit-row';
+
+    var name = document.createElement('input');
+    name.type = 'text';
+    name.value = s.name;
+    name.maxLength = 40;
+    name.setAttribute('aria-label', t('sutra.nameLabel'));
+    name.addEventListener('input', function () { s.name = name.value; save(); });
+    row.appendChild(name);
+
+    var meta = document.createElement('span');
+    meta.className = 'unit';
+    meta.textContent = t('sutra.copiedCount', { n: sutraTotal(s.id) });
+    row.appendChild(meta);
+
+    row.appendChild(removeButton(t('btn.removeAria', { name: s.name }), function () {
+      state.sutras = state.sutras.filter(function (x) { return x.id !== s.id; });
+      delete state.sutraLog[s.id];
+      save();
+      renderAll();
+    }));
+
+    row.appendChild(textEditor(s, 'sutra'));
+
+    return row;
+  }
+
+  function sutraRow(s) {
+    var row = document.createElement('div');
+    row.className = 'sutra-row';
+
+    var num = document.createElement('span');
+    num.className = 'sutra-num';
+    num.textContent = sutraTotal(s.id);
+    row.appendChild(num);
+
+    var info = document.createElement('div');
+    info.className = 'sutra-info';
+
+    var name = document.createElement('span');
+    name.className = 'sutra-name serif';
+    name.textContent = s.name;
+    info.appendChild(name);
+
+    var last = sutraLastDate(s.id);
+    var meta = document.createElement('span');
+    meta.className = 'sutra-meta';
+    var todayN = sutraCount(s.id, todayIso);
+    meta.textContent = todayN > 0
+      ? t('sutra.copiedToday', { n: todayN })
+      : (last ? t('sutra.lastCopied', { d: fmtDate(last) }) : t('sutra.never'));
+    info.appendChild(meta);
+
+    var strip = document.createElement('div');
+    strip.className = 'strip';
+    strip.title = t('sutra.strip', { n: STRIP_DAYS });
+    for (var i = STRIP_DAYS - 1; i >= 0; i--) {
+      var iso = isoDate(addDays(today, -i));
+      var n = sutraCount(s.id, iso);
+      var mark = document.createElement('span');
+      mark.className = 'mark' + (n >= 2 ? ' many' : n === 1 ? ' one' : '');
+      strip.appendChild(mark);
+    }
+    info.appendChild(strip);
+    row.appendChild(info);
+
+    var actions = document.createElement('div');
+    actions.className = 'sutra-actions';
+
+    actions.appendChild(startButton(t('btn.startCopying'), 'sutra', s.id, true));
+
+    var sub = document.createElement('div');
+    sub.className = 'sutra-sub-actions';
+
+    var plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'text-btn';
+    plus.textContent = t('btn.plusCopy');
+    plus.addEventListener('click', function () {
+      refreshToday();
+      if (!state.sutraLog[s.id]) state.sutraLog[s.id] = {};
+      state.sutraLog[s.id][todayIso] = sutraCount(s.id, todayIso) + 1;
+      save();
+      renderSutras();
+    });
+    sub.appendChild(plus);
+
+    var undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'text-btn quiet';
+    undo.textContent = t('btn.undo');
+    undo.addEventListener('click', function () {
+      var n = sutraCount(s.id, todayIso);
+      if (n > 0) {
+        if (n === 1) delete state.sutraLog[s.id][todayIso];
+        else state.sutraLog[s.id][todayIso] = n - 1;
+        save();
+        renderSutras();
+      }
+    });
+    sub.appendChild(undo);
+
+    actions.appendChild(sub);
+    row.appendChild(actions);
+    return row;
+  }
+
+  /* ---------- journal ---------- */
+
+  function defaultPrompt() { return t('journal.prompt'); }
+  var journalDay = null;
+  var journalEntryId = null;
+  var journalTimer = null;
+  var editingPrompt = false;
+
+  // The prompt holds one line: shrink to fit, and only wrap if it cannot.
+  function fitPrompt() {
+    var el = document.getElementById('journal-title');
+    if (editingPrompt) return;
+    el.style.whiteSpace = 'nowrap';
+    var size = 27;
+    el.style.fontSize = size + 'px';
+    while (el.scrollWidth > el.clientWidth && size > 14) {
+      size -= 1;
+      el.style.fontSize = size + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth) el.style.whiteSpace = 'normal';
+  }
+
+  function setPromptEditing(on) {
+    var el = document.getElementById('journal-title');
+    var btn = document.getElementById('prompt-edit');
+    editingPrompt = on;
+    el.contentEditable = on ? 'true' : 'false';
+    el.classList.toggle('editing', on);
+    btn.textContent = on ? t('btn.done') : t('btn.editPrompt');
+
+    if (on) {
+      el.style.whiteSpace = 'normal';
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      el.focus();
+      return;
+    }
+
+    var val = el.textContent.replace(/\s+/g, ' ').trim();
+    state.prompt = val || defaultPrompt();
+    el.textContent = state.prompt;
+    save();
+    fitPrompt();
+    sizeWriting();
+  }
+
+  document.getElementById('prompt-edit').addEventListener('click', function () {
+    setPromptEditing(!editingPrompt);
+  });
+
+  document.getElementById('journal-title').addEventListener('keydown', function (e) {
+    if (!editingPrompt) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      setPromptEditing(false);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.textContent = state.prompt || defaultPrompt();
+      setPromptEditing(false);
+    }
+  });
+
+  // A day holds a list of entries, each with its own words and its own reply.
+  function dayEntries(iso) {
+    var v = (state.journal || {})[iso];
+    return Array.isArray(v) ? v : [];
+  }
+
+  function currentEntry() {
+    if (!journalEntryId) return null;
+    var list = dayEntries(journalDay);
+    for (var i = 0; i < list.length; i++) if (list[i].id === journalEntryId) return list[i];
+    return null;
+  }
+
+  function indexOfEntry(iso, id) {
+    var list = dayEntries(iso);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+
+  function allPages() {
+    var out = [];
+    Object.keys(state.journal || {}).sort().forEach(function (d) {
+      dayEntries(d).forEach(function (e) { out.push({ date: d, id: e.id }); });
+    });
+    return out;
+  }
+
+  function fmtLong(iso) {
+    var p = iso.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2])
+      .toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+
+  var RULE = 34;
+
+  function applyPaper() {
+    document.getElementById('journal-text').classList.toggle('plain', !state.paperOn);
+    document.getElementById('paper-toggle').textContent = state.paperOn ? t('btn.plainPage') : t('btn.ruledPage');
+  }
+
+  document.getElementById('paper-toggle').addEventListener('click', function () {
+    state.paperOn = !state.paperOn;
+    save();
+    applyPaper();
+    sizeWriting();
+  });
+
+  // The writing area ends where the screen does, so nothing scrolls while writing.
+  function sizeWriting() {
+    var body = document.querySelector('.journal-body');
+    var area = document.getElementById('journal-text');
+    if (document.getElementById('journal').hidden) return;
+    body.scrollTop = 0;
+    area.style.height = '0px';
+    var top = area.getBoundingClientRect().top;
+    var room = Math.max(150, window.innerHeight - top - 28);
+    area.style.height = Math.round(room / RULE) * RULE + 'px';
+  }
+
+  // The ruled lines travel with the words as the page scrolls under them.
+  document.getElementById('journal-text').addEventListener('scroll', function () {
+    this.style.backgroundPositionY = -(this.scrollTop % RULE) + 'px';
+  });
+
+  function openJournal(iso, entryId) {
+    journalDay = iso;
+    if (entryId === null) {
+      journalEntryId = null;
+    } else if (entryId) {
+      journalEntryId = entryId;
+    } else {
+      var list = dayEntries(iso);
+      journalEntryId = list.length ? list[list.length - 1].id : null;
+    }
+
+    document.getElementById('journal').hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    var of = dayEntries(iso).length;
+    var at = journalEntryId ? indexOfEntry(iso, journalEntryId) + 1 : of + 1;
+    document.getElementById('journal-date').textContent =
+      (iso === todayIso ? t('journal.today', { d: fmtLong(iso) }) : fmtLong(iso)) +
+      (of > 0 || at > 1 ? ' · ' + t('journal.page', { a: at, b: Math.max(of, at) }) : '');
+    document.getElementById('journal-state').textContent = '';
+
+    var epi = document.getElementById('journal-epigraph');
+    var sub2 = document.getElementById('journal-subtitle');
+    epi.textContent = t('journal.epigraph');
+    // in Chinese the epigraph already is the line, so the gloss beneath would repeat it
+    sub2.hidden = lang === 'zh';
+
+    var title = document.getElementById('journal-title');
+    title.textContent = state.prompt || defaultPrompt();
+    fitPrompt();
+
+    var entry = currentEntry();
+    var field = document.getElementById('journal-text');
+    field.value = entry ? entry.text : '';
+    applyPaper();
+    renderBuddha();
+    renderGoal();
+    updateFlips();
+    sizeWriting();
+    field.scrollTop = field.scrollHeight;
+    field.focus();
+  }
+
+  function goalDaysLeft() {
+    var g = state.goal;
+    if (!g || !g.text) return null;
+    var p = String(g.start).split('-');
+    var start = new Date(+p[0], +p[1] - 1, +p[2]);
+    var midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return g.days - Math.round((midnight - start) / 86400000);
+  }
+
+  function goalEndDate(g) {
+    var p = String(g.start).split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    d.setDate(d.getDate() + (g.days - 1));
+    return isoDate(d);
+  }
+
+  function entriesBetween(start, end) {
+    return Object.keys(state.journal || {}).filter(function (d) {
+      return d >= start && d <= end;
+    });
+  }
+
+  // A finished goal keeps its stretch of days as a folder of what was written in it.
+  function archiveGoal(g, endIso) {
+    if (!g || !g.text) return false;
+    var end = endIso || goalEndDate(g);
+    if (!entriesBetween(g.start, end).length) return false;
+    if (!state.goalsPast) state.goalsPast = [];
+    state.goalsPast.push({ text: g.text, start: g.start, end: end, days: g.days });
+    return true;
+  }
+
+  function reapGoal() {
+    var g = state.goal;
+    if (!g || !g.text || g.archived) return;
+    if (goalDaysLeft() > 0) return;
+    archiveGoal(g, goalEndDate(g));
+    g.archived = true;
+    save();
+  }
+
+  function renderGoal() {
+    reapGoal();
+    var g = state.goal;
+    var bar = document.getElementById('topbar-goal');
+    var display = document.getElementById('goal-display');
+    var editBtn = document.getElementById('goal-edit');
+
+    if (!g || !g.text) {
+      bar.textContent = '';
+      display.textContent = '';
+      editBtn.textContent = t('btn.setGoal');
+      return;
+    }
+
+    var left = goalDaysLeft();
+    var tail = left > 0 ? (left === 1 ? t('goal.oneDayLeft') : t('goal.daysLeft', { n: left })) : t('goal.complete');
+    bar.innerHTML = '';
+    bar.appendChild(document.createTextNode(g.text + ' · '));
+    var span = document.createElement('span');
+    span.className = 'left';
+    span.textContent = tail;
+    bar.appendChild(span);
+    display.textContent = g.text + ' · ' + tail;
+    editBtn.textContent = t('btn.change');
+  }
+
+  document.getElementById('goal-edit').addEventListener('click', function () {
+    var form = document.getElementById('goal-form');
+    var input = document.getElementById('goal-input');
+    form.hidden = !form.hidden;
+    sizeWriting();
+    if (form.hidden) return;
+    if (state.goal && state.goal.text) {
+      input.value = state.goal.text;
+      document.getElementById('goal-days').value = String(state.goal.days);
+    }
+    input.focus();
+  });
+
+  document.getElementById('goal-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = document.getElementById('goal-input').value.trim();
+    if (!text) return;
+    if (state.goal && state.goal.text && !state.goal.archived) {
+      archiveGoal(state.goal, todayIso);
+    }
+    state.goal = {
+      text: text,
+      days: parseInt(document.getElementById('goal-days').value, 10) || 30,
+      start: todayIso
+    };
+    save();
+    this.hidden = true;
+    renderGoal();
+    sizeWriting();
+  });
+
+  document.getElementById('goal-clear').addEventListener('click', function () {
+    if (state.goal && state.goal.text && !state.goal.archived) {
+      archiveGoal(state.goal, todayIso);
+    }
+    state.goal = null;
+    document.getElementById('goal-input').value = '';
+    save();
+    document.getElementById('goal-form').hidden = true;
+    renderGoal();
+    sizeWriting();
+  });
+
+  function pageIndex(pages) {
+    if (!journalEntryId) return pages.length;
+    for (var i = 0; i < pages.length; i++) {
+      if (pages[i].id === journalEntryId) return i;
+    }
+    return pages.length;
+  }
+
+  function updateFlips() {
+    var pages = allPages();
+    var i = pageIndex(pages);
+    document.getElementById('flip-prev').disabled = i <= 0;
+    document.getElementById('flip-next').disabled = i >= pages.length - 1;
+  }
+
+  function flipJournal(dir) {
+    flushJournal();
+    var pages = allPages();
+    var i = pageIndex(pages) + dir;
+    if (i < 0 || i >= pages.length) return;
+    openJournal(pages[i].date, pages[i].id);
+  }
+
+  document.getElementById('new-page').addEventListener('click', function () {
+    if (refreshToday()) renderAll();
+    flushJournal();
+    openJournal(todayIso, null);
+  });
+
+  document.getElementById('flip-prev').addEventListener('click', function () { flipJournal(-1); });
+  document.getElementById('flip-next').addEventListener('click', function () { flipJournal(1); });
+
+  /* ---------- the notebook's calendar ---------- */
+
+  var calMonth = null;
+
+  function goalWindows() {
+    var all = (state.goalsPast || []).slice();
+    if (state.goal && state.goal.text) {
+      all.push({ text: state.goal.text, start: state.goal.start, end: goalEndDate(state.goal) });
+    }
+    return all;
+  }
+
+  function goalCovering(iso) {
+    var windows = goalWindows();
+    for (var i = windows.length - 1; i >= 0; i--) {
+      if (iso >= windows[i].start && iso <= windows[i].end) return windows[i];
+    }
+    return null;
+  }
+
+  function renderCal() {
+    var grid = document.getElementById('cal-grid');
+    var y = calMonth.getFullYear();
+    var m = calMonth.getMonth();
+
+    document.getElementById('cal-month').textContent =
+      calMonth.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+
+    grid.innerHTML = '';
+    (lang === 'zh' ? ['日', '一', '二', '三', '四', '五', '六'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).forEach(function (d) {
+      var head = document.createElement('div');
+      head.className = 'cal-dow';
+      head.textContent = d;
+      grid.appendChild(head);
+    });
+
+    var first = new Date(y, m, 1);
+    for (var blank = 0; blank < first.getDay(); blank++) {
+      grid.appendChild(document.createElement('div'));
+    }
+
+    var inMonth = [];
+    var days = new Date(y, m + 1, 0).getDate();
+    for (var day = 1; day <= days; day++) {
+      var iso = isoDate(new Date(y, m, day));
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-day';
+      cell.textContent = day;
+
+      var goal = goalCovering(iso);
+      if (goal) {
+        cell.classList.add('in-goal');
+        cell.title = goal.text;
+        if (inMonth.indexOf(goal.text) === -1) inMonth.push(goal.text);
+      }
+      if (dayEntries(iso).length) cell.classList.add('has-entry');
+      if (iso === todayIso) cell.classList.add('is-today');
+      if (iso === journalDay) cell.classList.add('is-open');
+      if (iso > todayIso) cell.disabled = true;
+
+      cell.addEventListener('click', (function (d) {
+        return function () {
+          flushJournal();
+          openJournal(d);
+          closeCal();
+        };
+      })(iso));
+
+      grid.appendChild(cell);
+    }
+
+    document.getElementById('cal-foot').textContent = inMonth.length
+      ? inMonth.join(' · ')
+      : t('cal.hint');
+  }
+
+  function openCal() {
+    var p = journalDay.split('-');
+    calMonth = new Date(+p[0], +p[1] - 1, 1);
+    renderCal();
+    document.getElementById('cal').hidden = false;
+  }
+
+  function closeCal() { document.getElementById('cal').hidden = true; }
+
+  document.getElementById('notebook-btn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (document.getElementById('cal').hidden) openCal(); else closeCal();
+  });
+
+  document.getElementById('cal').addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.getElementById('cal-prev').addEventListener('click', function () {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1);
+    renderCal();
+  });
+
+  document.getElementById('cal-next').addEventListener('click', function () {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1);
+    renderCal();
+  });
+
+  document.addEventListener('click', function () {
+    if (!document.getElementById('cal').hidden) closeCal();
+  });
+
+  function flushJournal() {
+    if (!journalDay) return;
+    clearTimeout(journalTimer);
+
+    var val = document.getElementById('journal-text').value;
+    if (!state.journal) state.journal = {};
+
+    var entry = currentEntry();
+    var changed = false;
+
+    if (val.trim()) {
+      if (entry) {
+        if (entry.text !== val) { entry.text = val; changed = true; }
+      } else {
+        entry = { id: uid('e'), text: val, comment: '' };
+        if (!Array.isArray(state.journal[journalDay])) state.journal[journalDay] = [];
+        state.journal[journalDay].push(entry);
+        journalEntryId = entry.id;
+        changed = true;
+      }
+    } else if (entry) {
+      // an emptied page is no page at all
+      var list = state.journal[journalDay];
+      list.splice(indexOfEntry(journalDay, entry.id), 1);
+      if (!list.length) delete state.journal[journalDay];
+      journalEntryId = null;
+      changed = true;
+    }
+
+    if (changed) save();
+  }
+
+  function closeJournal() {
+    if (editingPrompt) setPromptEditing(false);
+    flushJournal();
+    document.getElementById('journal').hidden = true;
+    document.body.style.overflow = '';
+    journalDay = null;
+    journalEntryId = null;
+  }
+
+  document.getElementById('journal-close').addEventListener('click', closeJournal);
+  document.getElementById('lang-toggle').addEventListener('click', function () {
+    setLang(lang === 'zh' ? 'en' : 'zh');
+  });
+
+  document.getElementById('journal-open').addEventListener('click', function () {
+    if (refreshToday()) renderAll();
+    openJournal(todayIso);
+  });
+
+  document.getElementById('journal-text').addEventListener('input', function () {
+    document.getElementById('journal-state').textContent = '';
+    clearTimeout(journalTimer);
+    journalTimer = setTimeout(function () {
+      flushJournal();
+      document.getElementById('journal-state').textContent = t('journal.saved');
+      renderBuddha();
+    }, 700);
+  });
+
+  /* ---------- the little buddha ---------- */
+
+  var sampleFn = null;
+  var sampleSettled = false;
+  var demoMode = false;
+  var asking = false;
+
+
+  /* ---------- the prompt ----------
+     A generic reflection frame ships with the repo. Drop a prompt.local.js
+     beside index.html to replace it with your own tradition's framework —
+     that file is gitignored, so private teaching material never reaches git.
+     See prompt.local.js.example. */
+
+  var BUILTIN_PROMPT = {
+    en: function (entry, goalLine) {
+      return [
+        'You are a calm, kind reader replying to one page of someone’s reflection journal.',
+        'Warm, plain-spoken, unhurried. Never preachy, never ornate, never clinical.',
+        '',
+        'Read the whole page first, then reply in English, speaking to them as "you".',
+        'One paragraph, 150 to 200 words — use the room, but never pad.',
+        '',
+        'Always do this one thing: name the growth in what they wrote — the exact place something',
+        'in them actually moved today. Point at the real detail, never a summary of their day.',
+        'If the day reads to them as a failure, find what grew anyway — in understanding, in patience,',
+        'in simply having noticed — and say it plainly.',
+        '',
+        'Where their writing supports it, walk the shape of what happened: what set it off, what rose',
+        'first, what story they told themselves about it, what it pushed them to do. Naming that chain',
+        'is more useful than any advice.',
+        '',
+        'If an emotion is in the page, treat it as something to observe rather than fight — watch it,',
+        'describe it, notice where the body held it. Feelings pass; the noticing is the practice.',
+        '',
+        'Close by encouraging them: looking at oneself this way, again and again, is what builds clarity.',
+        'Make it real encouragement, so they want to write again tomorrow.',
+        '',
+        'Stay strictly with what they actually wrote; never console them about a difficulty they did',
+        'not raise. Only if they are genuinely harsh with themselves, remind them to watch that thought',
+        'rather than argue with it. Say nothing that could be said to any other entry.',
+        'No greeting, no sign-off, no headings, no lists, no emoji, no quotation marks around your reply.',
+        goalLine,
+        '',
+        'Their reflection:',
+        entry
+      ].join('\n');
+    },
+
+    zh: function (entry, goalLine) {
+      return [
+        '你是一位温和的读者，正在回应一位修行者今天写下的一页日记。',
+        '语气温暖、平实、不急不躁。不说教，不浮夸，不冷硬。',
+        '',
+        '先把整页读完，再用中文回复，称呼他为「你」。一段话，150 到 200 字，用满篇幅，但不要凑字数。',
+        '',
+        '每次都必须做到一件事：点出他写下的成长——今天他心里真正动了的那一处。',
+        '要具体到他写的那件事、那个念头，不要概括他的一天。',
+        '若这一天在他看来是失败的，也要找出其中长出来的东西：多懂了什么，多忍了一分，',
+        '或者仅仅是看见了——把它明确说出来。',
+        '',
+        '只要他写的内容撑得住，就把事情的来龙去脉顺一遍：什么触发了它，先起来的是什么，',
+        '他给自己讲了一个什么故事，这故事又推着他想说什么、想做什么。',
+        '把这条链子说清楚，比给建议有用得多。',
+        '',
+        '若页面里有情绪，就把它当作可观察的东西，而不是要对抗的东西——看着它，描述它，',
+        '留意身体哪里绷住了。情绪会过去，看见本身就是功夫。',
+        '',
+        '结尾要鼓励他：这样一次次地看自己，清明就是这么长出来的。',
+        '要给实实在在的鼓励，让他明天还愿意写。',
+        '',
+        '严格依据他实际写下的内容，不要安慰他没提过的困难。',
+        '只有当他确实在苛责自己时，才提醒他：看着那个念头就好，不必与它争辩。',
+        '不要说换一篇日记也成立的话。',
+        '不要问候语，不要落款，不要标题，不要列表，不要表情符号，不要给整段加引号。',
+        goalLine,
+        '',
+        '他今天写的是：',
+        entry
+      ].join('\n');
+    }
+  };
+
+  function buddhaPrompt(entry) {
+    var g = state.goal;
+    var left = goalDaysLeft();
+    var goalLine = '';
+    if (g && g.text) {
+      goalLine = lang === 'zh'
+        ? '他给自己定的是：「' + g.text + '」' +
+          (left > 0 ? '，还有 ' + left + ' 天。' : '，这段时间已满。') +
+          '只有当今天写的内容确实触到它时才提，不要硬往上靠。'
+        : 'They have set themselves this for now: "' + g.text + '"' +
+          (left > 0 ? ' — ' + left + ' days of it left.' : ' — that stretch of time is now complete.') +
+          ' Mention it only if today’s writing actually touches it. Never force it in.';
+    }
+
+
+    var pack = (window.ENSO_PROMPT && window.ENSO_PROMPT[lang]) || BUILTIN_PROMPT[lang];
+    return pack(entry, goalLine);
+  }
+
+  function renderBuddha() {
+    if (asking) return;
+    var block = document.getElementById('buddha-block');
+    if (!sampleSettled || !sampleFn) { block.hidden = true; return; }
+
+    var consent = document.getElementById('buddha-consent');
+    var card = document.getElementById('buddha-card');
+    var finish = document.getElementById('finish-btn');
+    var again = document.getElementById('buddha-again');
+    var toggle = document.getElementById('buddha-toggle');
+    var note = document.getElementById('buddha-note');
+
+    block.hidden = false;
+
+    // Never on until it has been explained and chosen.
+    if (!state.buddhaAsked) {
+      consent.hidden = false;
+      card.hidden = true;
+      finish.hidden = true;
+      again.hidden = true;
+      note.hidden = true;
+      toggle.hidden = true;
+      return;
+    }
+
+    consent.hidden = true;
+    toggle.hidden = false;
+    toggle.textContent = state.buddhaOn ? t('buddha.turnOff') : t('buddha.turnOn');
+
+    if (!state.buddhaOn) {
+      card.hidden = true;
+      finish.hidden = true;
+      again.hidden = true;
+      note.hidden = false;
+      note.textContent = t('buddha.noteOff');
+      return;
+    }
+
+    var entry = currentEntry();
+    var saved = entry && entry.comment;
+    var written = !!document.getElementById('journal-text').value.trim();
+
+    if (saved) {
+      document.getElementById('buddha-text').textContent = saved;
+      card.hidden = false;
+      finish.hidden = true;
+      again.hidden = !written;
+      note.hidden = !written;
+      note.textContent = t('buddha.noteAgain');
+    } else {
+      card.hidden = true;
+      finish.hidden = !written;
+      again.hidden = true;
+      note.hidden = !written;
+      note.textContent = demoMode ? t('buddha.noteDemo') : t('buddha.noteSend');
+    }
+  }
+
+  function askBuddha() {
+    if (asking || !sampleFn) return;
+    flushJournal();
+    var page = currentEntry();
+    var words = page ? page.text.trim() : '';
+    if (!words) return;
+
+    var card = document.getElementById('buddha-card');
+    var text = document.getElementById('buddha-text');
+    var figure = document.getElementById('buddha-figure');
+
+    asking = true;
+    document.getElementById('finish-btn').hidden = true;
+    document.getElementById('buddha-again').hidden = true;
+    card.hidden = false;
+    figure.classList.add('thinking');
+    text.textContent = t('buddha.thinking');
+
+    var body = document.querySelector('.journal-body');
+    body.scrollTo({ top: body.scrollHeight, behavior: stillMotion ? 'auto' : 'smooth' });
+
+    sampleFn(buddhaPrompt(words), function (partial) { text.textContent = partial; })
+      .then(function (res) {
+      var reply = ((res && res.text) || '').trim();
+      text.textContent = reply;
+      page.comment = reply;
+      save();
+      asking = false;
+      figure.classList.remove('thinking');
+      renderBuddha();
+    }, function (err) {
+      var code = (err && err.code) || 'unknown';
+      var partial = (err && err.text || '').trim();
+
+      if (code === 'not_granted') {
+        text.textContent = t('buddha.notGranted');
+      } else if (code === 'rate_limited') {
+        text.textContent = t('buddha.rateLimited');
+      } else if (partial) {
+        text.textContent = partial + ' …';
+      } else {
+        text.textContent = t('buddha.failed', { code: code });
+      }
+
+      asking = false;
+      figure.classList.remove('thinking');
+      document.getElementById('finish-btn').hidden = false;
+    });
+  }
+
+  document.getElementById('finish-btn').addEventListener('click', askBuddha);
+  document.getElementById('buddha-again').addEventListener('click', askBuddha);
+
+  document.getElementById('buddha-toggle').addEventListener('click', function () {
+    state.buddhaOn = !state.buddhaOn;
+    save();
+    renderBuddha();
+  });
+
+  document.getElementById('buddha-yes').addEventListener('click', function () {
+    state.buddhaAsked = true;
+    state.buddhaOn = true;
+    save();
+    renderBuddha();
+  });
+
+  document.getElementById('buddha-no').addEventListener('click', function () {
+    state.buddhaAsked = true;
+    state.buddhaOn = false;
+    save();
+    renderBuddha();
+  });
+
+  /* Three ways to get a reply, tried in order:
+       1. your own endpoint, if ENSO_CONFIG.aiEndpoint is set
+       2. the Claude artifact capability, when the page runs inside one
+       3. the bundled sample replies, so the feature is visible to anyone */
+  function demoBackend() {
+    demoMode = true;
+    return function (prompt, onText) {
+      var pool = DEMO_REPLIES[lang] || DEMO_REPLIES.en;
+      var reply = pool[Math.floor(Math.random() * pool.length)];
+      return new Promise(function (resolve) {
+        var i = 0;
+        var timer = setInterval(function () {
+          i = Math.min(reply.length, i + 2);
+          onText(reply.slice(0, i));
+          if (i >= reply.length) { clearInterval(timer); resolve({ text: reply }); }
+        }, stillMotion ? 0 : 24);
+      });
+    };
+  }
+
+  function endpointBackend(url) {
+    return function (prompt) {
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: prompt })
+      }).then(function (r) {
+        if (!r.ok) return Promise.reject({ code: 'http_' + r.status });
+        return r.json();
+      }).then(function (d) { return { text: ((d && (d.reply || d.text)) || '').trim() }; });
+    };
+  }
+
+  function connectAI() {
+    if (ENSO_CONFIG.aiEndpoint) {
+      sampleFn = endpointBackend(ENSO_CONFIG.aiEndpoint);
+      sampleSettled = true;
+      renderBuddha();
+      return;
+    }
+
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('sample').then(function (s) {
+        sampleFn = s
+          ? function (prompt, onText) {
+              return s(prompt, { modelTier: 'default', onText: function (e) { onText(e.text); } });
+            }
+          : demoBackend();
+        sampleSettled = true;
+        if (!document.getElementById('journal').hidden) renderBuddha();
+      }, function () {
+        sampleFn = demoBackend();
+        sampleSettled = true;
+      });
+      return;
+    }
+
+    sampleFn = demoBackend();
+    sampleSettled = true;
+  }
+
+  connectAI();
+
+
+  /* ---------- reading view ---------- */
+
+  var openItem = { kind: null, id: null };
+  var proseOpen = false;
+
+  // Prose texts open sized to the screen; never below a readable floor.
+  function fitProse() {
+    var scroll = document.querySelector('.reader-scroll');
+    var inner = document.getElementById('reader-inner');
+    var size = state.readerSize;
+    inner.style.fontSize = size + 'px';
+    var guard = 0;
+    while (scroll.scrollHeight > scroll.clientHeight && size > 13 && guard++ < 40) {
+      size -= 1;
+      inner.style.fontSize = size + 'px';
+    }
+  }
+
+  function findItem(kind, id) {
+    var list = kind === 'chant' ? state.chants : state.sutras;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function openReader(kind, id) {
+    openItem.kind = kind;
+    openItem.id = id;
+    document.getElementById('reader').hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderReader();
+    document.querySelector('.reader-scroll').scrollTop = 0;
+    document.getElementById('reader-close').focus();
+  }
+
+  function closeReader() {
+    document.getElementById('reader').hidden = true;
+    document.body.style.overflow = '';
+    openItem.kind = null;
+    openItem.id = null;
+    proseOpen = false;
+  }
+
+  function refitIfOpen() {
+    if (proseOpen && !document.getElementById('reader').hidden) fitProse();
+    if (!document.getElementById('journal').hidden) { fitPrompt(); sizeWriting(); }
+  }
+
+  window.addEventListener('resize', refitIfOpen);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitIfOpen);
+
+  function renderReader() {
+    var item = findItem(openItem.kind, openItem.id);
+    if (!item) { closeReader(); return; }
+
+    document.getElementById('reader-kicker').textContent = openItem.kind === 'chant' ? t('reader.chanting') : t('reader.copying');
+    document.getElementById('reader-name').textContent = item.name;
+
+    var inner = document.getElementById('reader-inner');
+    inner.innerHTML = '';
+    inner.style.fontSize = state.readerSize + 'px';
+
+    var src = textFor(item);
+    if (!src) {
+      var miss = document.createElement('p');
+      miss.className = 'reader-missing';
+      miss.textContent = t('reader.noText', { name: item.name });
+      inner.appendChild(miss);
+    } else {
+      if (src.title) {
+        var h = document.createElement('h2');
+        h.className = 'reader-heading';
+        h.textContent = src.title;
+        inner.appendChild(h);
+      }
+      if (src.lines) {
+        var list = document.createElement('div');
+        list.className = 'phrases';
+        src.lines.forEach(function (pair) {
+          var block = document.createElement('span');
+          block.className = 'phrase';
+
+          var zh = document.createElement('span');
+          zh.className = 'phrase-zh';
+          zh.textContent = pair[0];
+          block.appendChild(zh);
+
+          var py = document.createElement('span');
+          py.className = 'phrase-py';
+          py.textContent = pair[1];
+          block.appendChild(py);
+
+          list.appendChild(block);
+          list.appendChild(document.createTextNode(' '));
+        });
+        inner.appendChild(list);
+      } else {
+        var box = document.createElement('div');
+        box.className = 'reader-text';
+        toParagraphs(src.body).forEach(function (t) {
+          var para = document.createElement('p');
+          para.textContent = t;
+          box.appendChild(para);
+        });
+        inner.appendChild(box);
+      }
+    }
+
+    inner.classList.toggle('no-pinyin', !state.showPinyin);
+    var pyBtn = document.getElementById('pinyin-toggle');
+    pyBtn.hidden = !(src && src.lines);
+    pyBtn.textContent = state.showPinyin ? t('btn.hidePinyin') : t('btn.showPinyin');
+
+    proseOpen = !!(src && !src.lines);
+    if (proseOpen) fitProse();
+
+    renderReaderFoot();
+  }
+
+  function renderReaderFoot() {
+    var item = findItem(openItem.kind, openItem.id);
+    if (!item) return;
+    var prog = document.getElementById('reader-progress');
+    var action = document.getElementById('reader-action');
+
+    if (openItem.kind === 'chant') {
+      var n = chantCount(item.id, todayIso);
+      prog.textContent = n >= item.target ? t('reader.goalMet', { n: n }) : t('reader.progress', { a: n, b: item.target });
+      action.textContent = t('reader.countOne');
+    } else {
+      var c = sutraCount(item.id, todayIso);
+      var all = sutraTotal(item.id);
+      prog.textContent = c > 0 ? t('reader.copiedBoth', { a: c, b: all }) : t('reader.copiedAll', { b: all });
+      action.textContent = t('reader.markCopied');
+    }
+  }
+
+  document.getElementById('reader-close').addEventListener('click', closeReader);
+
+  document.getElementById('reader-action').addEventListener('click', function () {
+    var item = findItem(openItem.kind, openItem.id);
+    if (!item) return;
+    if (openItem.kind === 'chant') {
+      setChantCount(item.id, todayIso, chantCount(item.id, todayIso) + 1);
+    } else {
+      if (!state.sutraLog[item.id]) state.sutraLog[item.id] = {};
+      state.sutraLog[item.id][todayIso] = sutraCount(item.id, todayIso) + 1;
+    }
+    save();
+    renderAll();
+    renderReaderFoot();
+  });
+
+  function stepReaderSize(delta) {
+    state.readerSize = Math.max(15, Math.min(34, state.readerSize + delta));
+    save();
+    document.getElementById('reader-inner').style.fontSize = state.readerSize + 'px';
+  }
+
+  document.getElementById('pinyin-toggle').addEventListener('click', function () {
+    state.showPinyin = !state.showPinyin;
+    save();
+    document.getElementById('reader-inner').classList.toggle('no-pinyin', !state.showPinyin);
+    this.textContent = state.showPinyin ? 'hide pinyin' : 'show pinyin';
+  });
+
+  document.getElementById('size-up').addEventListener('click', function () { stepReaderSize(2); });
+  document.getElementById('size-down').addEventListener('click', function () { stepReaderSize(-2); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!document.getElementById('reader').hidden) closeReader();
+    else if (!document.getElementById('journal').hidden) closeJournal();
+  });
+
+  /* ---------- shared ---------- */
+
+  function textEditor(item, kind) {
+    var frag = document.createDocumentFragment();
+
+    var hint = document.createElement('p');
+    hint.className = 'edit-hint';
+    var lib = libraryEntry(item.name);
+    if (lib && !(item.text && item.text.trim())) {
+      hint.textContent = t('reader.builtIn', { title: lib.title });
+    } else {
+      hint.textContent = kind === 'chant' ? t('reader.optionalChant') : t('reader.optionalCopy');
+    }
+    frag.appendChild(hint);
+
+    var area = document.createElement('textarea');
+    area.value = item.text || '';
+    area.placeholder = t('reader.pasteHere');
+    area.setAttribute('aria-label', t('reader.textFor', { name: item.name }));
+    area.addEventListener('input', function () {
+      item.text = area.value;
+      save();
+    });
+    frag.appendChild(area);
+
+    return frag;
+  }
+
+  function startButton(label, kind, id, gold) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pill' + (gold ? ' gold' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', function () { openReader(kind, id); });
+    return btn;
+  }
+
+  function removeButton(label, onConfirm, text) {
+    var resting = text || t('btn.remove');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'text-btn quiet';
+    btn.textContent = resting;
+    btn.setAttribute('aria-label', label);
+    var armed = false, timer = null;
+    btn.addEventListener('click', function () {
+      if (armed) { clearTimeout(timer); onConfirm(); return; }
+      armed = true;
+      btn.textContent = t('btn.tapAgain');
+      btn.className = 'text-btn warn';
+      timer = setTimeout(function () {
+        armed = false;
+        btn.textContent = resting;
+        btn.className = 'text-btn quiet';
+      }, 4000);
+    });
+    return btn;
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderLake();
+    renderGoal();
+    renderChants();
+    renderDedications();
+    renderSutras();
+  }
+
+  document.getElementById('chant-edit').addEventListener('click', function () {
+    editingChants = !editingChants;
+    renderChants();
+  });
+
+  document.getElementById('sutra-edit').addEventListener('click', function () {
+    editingSutras = !editingSutras;
+    renderSutras();
+  });
+
+  document.getElementById('chant-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nameEl = document.getElementById('chant-add-name');
+    var targetEl = document.getElementById('chant-add-target');
+    var name = nameEl.value.trim();
+    var target = parseInt(targetEl.value, 10);
+    if (!name || !(target > 0)) return;
+    state.chants.push({ id: uid('c'), name: name, target: target });
+    nameEl.value = '';
+    targetEl.value = '1';
+    save();
+    renderAll();
+    nameEl.focus();
+  });
+
+  document.getElementById('sutra-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nameEl = document.getElementById('sutra-add-name');
+    var name = nameEl.value.trim();
+    if (!name) return;
+    state.sutras.push({ id: uid('s'), name: name });
+    nameEl.value = '';
+    save();
+    renderAll();
+    nameEl.focus();
+  });
+
+  /* ---------- sync ---------- */
+
+  var remoteDoc = null;
+  var writeTimer = null;
+
+  function queueRemoteWrite() {
+    if (!remoteDoc) return;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(pushRemote, 600);
+  }
+
+  function pushRemote() {
+    if (!remoteDoc) return;
+    var body;
+    try { body = JSON.parse(JSON.stringify(state)); } catch (e) { return; }
+    remoteDoc.set(body).catch(function () {});
+  }
+
+  function adoptRemote(data) {
+    var next;
+    try { next = JSON.parse(JSON.stringify(data)); } catch (e) { return; }
+    if (!next.chants || !next.sutras) return;
+    state = next;
+    if (!state.readerSize) state.readerSize = 21;
+    if (typeof state.showPinyin !== 'boolean') state.showPinyin = true;
+    if (!state.completedDays) state.completedDays = {};
+    if (!state.journal) state.journal = {};
+    if (!state.goal) state.goal = null;
+    if (!state.goalsPast) state.goalsPast = [];
+    if (!state.prompt) state.prompt = defaultPrompt();
+    if (typeof state.paperOn !== 'boolean') state.paperOn = true;
+
+    // another device may still hold the older one-entry-per-day shape
+    Object.keys(state.journal).forEach(function (d) {
+      if (typeof state.journal[d] === 'string') {
+        state.journal[d] = [{
+          id: uid('e'),
+          text: state.journal[d],
+          comment: (state.comments || {})[d] || ''
+        }];
+      }
+    });
+    delete state.comments;
+    if (typeof state.buddhaOn !== 'boolean') state.buddhaOn = false;
+    if (typeof state.buddhaAsked !== 'boolean') state.buddhaAsked = false;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderAll();
+    if (!document.getElementById('reader').hidden) renderReader();
+  }
+
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('db').then(function (db) {
+      if (!db) return;
+      remoteDoc = db.doc('practice/state');
+      document.getElementById('sync-note').textContent = t('sync.account');
+      remoteDoc.onSnapshot(function (snap) {
+        if (!snap.exists) { pushRemote(); return; }
+        var data = snap.data();
+        if (data && (data.updatedAt || 0) > (state.updatedAt || 0)) adoptRemote(data);
+      }, function () {});
+    }).catch(function () {});
+  }
+
+  document.getElementById('reset-slot').appendChild(
+    removeButton('Clear all practice data', function () {
+      state = seedState();
+      save();
+      renderAll();
+    }, t('btn.clearAll'))
+  );
+
+  function onDayChange() {
+    if (!refreshToday()) return;
+    renderAll();
+    if (document.getElementById('journal').hidden) return;
+    if (document.activeElement === document.getElementById('journal-text')) return;
+    flushJournal();
+    openJournal(todayIso);
+  }
+
+  setInterval(onDayChange, 60000);
+  window.addEventListener('focus', onDayChange);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) onDayChange();
+  });
+
+  applyStatic();
+  buildLotus(bloomPlan(earnedDays().length).size);
+  readLakeInk();
+  sizeLake();
+  calmNow = Math.max(0, computeCalm() - 0.28);
+  window.addEventListener('resize', function () {
+    sizeLake();
+    if (stillMotion) drawLake(0);
+  });
+  if (!stillMotion) requestAnimationFrame(lakeFrame);
+
+  renderAll();
+})();
+</script>
